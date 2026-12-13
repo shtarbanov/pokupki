@@ -1,8 +1,8 @@
 /* The product window: adding a product (in a new category, with a rebuy time), editing one, and
    deleting one then Undo. */
-const test = require('node:test');
-const assert = require('node:assert');
-const { openApp, OPEN_TIME_LIMIT, savedProducts, cardOf } = require('../helpers');
+import test from 'node:test';
+import assert from 'node:assert';
+import { openApp, OPEN_TIME_LIMIT, savedProducts, cardOf } from '../helpers.js';
 
 const app = {};
 test.before(async () => Object.assign(app, await openApp()), { timeout: OPEN_TIME_LIMIT });
@@ -49,7 +49,7 @@ test('a pasted shop link fills in the name', async () => {
   await page.click('#addProduct');
   const box = page.locator('#productLinks input').first();
   await box.fill('Check out this product! Brand Tea 20 bags https://shop.example.com/p/9');
-  await box.dispatchEvent('change');
+  await box.blur();
   assert.strictEqual(await box.inputValue(), 'https://shop.example.com/p/9');
   assert.strictEqual(await page.inputValue('#productName'), 'Brand Tea 20 bags');
   assert.ok(await page.isVisible('#productNameNote'));

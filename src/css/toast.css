@@ -1,0 +1,5 @@
+/* Toast: the short message at the bottom, with Undo after a delete or Got it (ui/Toast.jsx). */
+.toast{z-index:9}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:9}
+.toast[hidden]{display:none}
+.toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;min-height:36px;padding:0 12px;font-weight:700}

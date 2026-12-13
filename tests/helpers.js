@@ -1,12 +1,14 @@
-/* Test helpers: serve a copy of the app, open it in a headless browser (with a shelf to start
-   from, kept in the browser) and run code in the page. Every interface test uses these. */
-const http = require('node:http');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
-const { chromium } = require('playwright');
+/* Test helpers: serve the built app (dist/, which npm test builds first), open it in a headless
+   browser (with a shelf to start from, kept in the browser) and run code in the page. Every
+   interface test uses these. */
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { chromium } from 'playwright';
 
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(import.meta.dirname, '..');
+const DIST = path.join(ROOT, 'dist');
 const TYPES = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -18,7 +20,7 @@ const TYPES = {
 };
 
 /* Serves folder `dir` on a free local port. Returns { url, close }. */
-function serve(dir = ROOT) {
+function serve(dir = DIST) {
   return new Promise(resolve => {
     const server = http.createServer((req, res) => {
       let urlPath = decodeURIComponent(req.url.split('?')[0]);
@@ -47,23 +49,16 @@ function serve(dir = ROOT) {
 }
 
 /* The longest any step in the browser may take (starting it, loading a page, waiting for an
-   element), in milliseconds, so a stuck page fails in seconds; each test has the same limit
-   (developerScripts/check.mjs). */
+   element), in milliseconds, so a stuck page fails in seconds. */
 const BROWSER_TIME_LIMIT = 5000;
 /* The longest opening the app may take, in milliseconds: the hooks and tests that open it are
    given it, so a slow start (a busy machine) does not count against a test's own 5 seconds. */
 const OPEN_TIME_LIMIT = 8000;
-/* What starts the message of an open that ran out of time, so the check (check.mjs) counts the
-   tests it held back apart from failing ones. */
+/* What starts the message of an open that ran out of time (a busy machine). */
 const SLOW_OPEN = 'slow open:';
 
-/* The browser a test file's pages open in: the check's own when it runs the tests (its address in
-   POKUPKI_BROWSER), which the files running at once share, each with its own context; else one
-   started for this file. */
-const aBrowser = () =>
-  process.env.POKUPKI_BROWSER
-    ? chromium.connect(process.env.POKUPKI_BROWSER, { timeout: BROWSER_TIME_LIMIT })
-    : chromium.launch({ timeout: BROWSER_TIME_LIMIT });
+/* A browser for a test file's pages. */
+const aBrowser = () => chromium.launch({ timeout: BROWSER_TIME_LIMIT });
 
 /* A shelf to start from: products on the Frequent list and on Travel, as the browser keeps them
    (the keys of core/stores.js). */
@@ -149,11 +144,11 @@ const SAMPLE_SHELF = {
 
 /* Opens the app from folder `dir` with the browser's storage holding `shelf` (each key's value;
    {} for an empty shelf), on the first load only, so a test can reload and find what the app
-   saved. Today is fixed at 13 December 2026. The fonts and SortableJS come from other servers,
-   which the tests do without. With `phone`, on a touch screen 375 by 812 pixels. Returns
+   saved. Today is fixed at 13 December 2026. The font comes from Google Fonts, which the tests
+   do without. With `phone`, on a touch screen 375 by 812 pixels. Returns
    { page, errors, close }: `errors` collects any script errors on the page, which every test file
    checks at the end. */
-async function openPage({ dir = ROOT, shelf = SAMPLE_SHELF, phone = false } = {}) {
+async function openPage({ dir = DIST, shelf = SAMPLE_SHELF, phone = false } = {}) {
   const server = await serve(dir);
   const browser = await aBrowser();
   const page = await (
@@ -169,10 +164,7 @@ async function openPage({ dir = ROOT, shelf = SAMPLE_SHELF, phone = false } = {}
     const thrownAt = (error.stack || '').split('\n').find(line => /^\s+at /.test(line));
     errors.push(error.message + (thrownAt ? ' — ' + thrownAt.trim() : ''));
   });
-  await page.route(
-    /^https:\/\/(cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com)\//,
-    route => route.abort()
-  );
+  await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, route => route.abort());
   await page.addInitScript(shelf => {
     if (!sessionStorage.getItem('pokupki-test')) {
       localStorage.clear();
@@ -191,18 +183,6 @@ async function openPage({ dir = ROOT, shelf = SAMPLE_SHELF, phone = false } = {}
         return NOW;
       }
     };
-    // The app's names for the tests: once js/internalsForTests.js makes PokupkiInternals, each
-    // of its names on window too (render(), products()), read from it when used.
-    let internals;
-    Object.defineProperty(window, 'PokupkiInternals', {
-      configurable: true,
-      get: () => internals,
-      set: value => {
-        internals = value;
-        for (const name of Object.keys(value))
-          Object.defineProperty(window, name, { configurable: true, get: () => value[name] });
-      }
-    });
   }, shelf);
   await page.goto(`${server.url}/index.html`);
   await settled(page);
@@ -219,9 +199,7 @@ async function openPage({ dir = ROOT, shelf = SAMPLE_SHELF, phone = false } = {}
 /* Waits until the app has started (its status line says where the shelf is kept) and drawn, two
    frames later. */
 async function settled(page) {
-  await page.waitForFunction(
-    () => window.PokupkiInternals && !document.getElementById('shelfStatus').hidden
-  );
+  await page.locator('#shelfStatus').waitFor();
   await nextFrames(page);
 }
 
@@ -246,7 +224,8 @@ async function openApp(options) {
     const seconds = ((Date.now() - start) / 1000).toFixed(1),
       freeMemory = (os.freemem() / 2 ** 30).toFixed(1);
     throw new Error(
-      `${SLOW_OPEN} opening the page gave up after ${seconds} s (${freeMemory} GB memory free)`
+      `${SLOW_OPEN} opening the page gave up after ${seconds} s (${freeMemory} GB memory free)`,
+      { cause: error }
     );
   } finally {
     clearTimeout(timer);
@@ -267,10 +246,12 @@ const savedProducts = page =>
 /* The card of the product with this name. */
 const cardOf = (page, name) => page.locator(`article.card:has(.name:text-is("${name}"))`);
 
-module.exports = {
+export {
   aBrowser,
   nextFrames,
   ROOT,
+  DIST,
+  settled,
   OPEN_TIME_LIMIT,
   SLOW_OPEN,
   SAMPLE_SHELF,

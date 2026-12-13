@@ -1,10 +1,14 @@
 Pokupki uses the following third-party components.
 
-SortableJS 1.15.2 (loaded from cdnjs) - MIT License
+React and React DOM (built into the app) - MIT License
+  Copyright (c) Meta Platforms, Inc. and affiliates.
+  https://github.com/facebook/react
+
+SortableJS (built into the app) - MIT License
   Copyright (c) 2019 All contributors to Sortable
   https://github.com/SortableJS/Sortable
 
-Fluent Emoji 3D images (img/ folder) - MIT License
+Fluent Emoji 3D images (public/img/ folder) - MIT License
   Copyright (c) Microsoft Corporation
   https://github.com/microsoft/fluentui-emoji
 

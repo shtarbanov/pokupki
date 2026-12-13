@@ -1,0 +1,23 @@
+/* Settings window (ui/SettingsWindow.jsx): the window under the Settings button (⋯), with an arrow
+   aiming at the button, its sections (a heading, a line above every one but the first), its
+   buttons (plain or danger) and its rows of joined choices (View, Theme). */
+.settingsWindow{position:fixed;z-index:20;max-width:calc(100vw - 16px);box-sizing:border-box;padding:12px 14px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(10,14,30,.25);font:13px/1.45 Archivo,system-ui,sans-serif;max-height:calc(100vh - 80px);overflow:auto}
+.settingsWindow::before,.settingsWindow::after{content:'';position:absolute;left:var(--arrow-x,28px);width:0;height:0;border:solid transparent;transform:translateX(-50%)}
+.settingsWindow::before{top:-10px;border-width:0 10px 10px;border-bottom-color:var(--line)}
+.settingsWindow::after{top:-8.5px;border-width:0 9px 9px;border-bottom-color:var(--card)}
+.settingsSection+.settingsSection{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.settingsHeading{margin:0 0 8px;font:600 12px Archivo,system-ui,sans-serif;color:var(--mute)}
+.settingsRow+.settingsRow{margin-top:8px}
+.settingsTitle{margin-bottom:4px;font:14px/1.45 Archivo,system-ui,sans-serif;color:var(--ink)}
+.settingsWindow button{color:inherit;cursor:pointer}
+.settingsWindow :focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.settingsChoices{display:flex}
+.settingsChoice{flex:1 1 0;min-width:0;min-height:30px;padding:5px 8px;border:1px solid var(--line);border-radius:0;background:var(--bg);font:500 13px/1.25 Archivo,system-ui,sans-serif}
+.settingsChoice:hover{border-color:var(--blue)}
+.settingsChoice+.settingsChoice{margin-left:-1px}
+.settingsChoice:first-child{border-radius:6px 0 0 6px}
+.settingsChoice:last-child{border-radius:0 6px 6px 0}
+.settingsWindow .settingsChoice[aria-pressed=true]{position:relative;border-color:var(--blue);background:var(--blue);color:var(--blueink)}
+.settingsButton{width:100%;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font:500 14px Archivo,system-ui,sans-serif}
+.settingsButton:hover{border-color:var(--blue)}
+.settingsWindow .settingsButton.danger{color:var(--red)}

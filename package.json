@@ -1,20 +1,36 @@
 {
   "name": "pokupki",
   "private": true,
-  "description": "Development tools only (tests, lint, formatting). The app itself needs none of this: it is plain HTML and JavaScript.",
+  "type": "module",
+  "description": "Pokupki: a list of the things you buy regularly. React, built with Vite.",
   "scripts": {
-    "test": "node --test --test-concurrency=1 --test-timeout=5000 --test-reporter=spec \"tests/**/*.test.js\"",
-    "check": "node developerScripts/check.mjs",
-    "lint": "node developerScripts/lint.mjs",
-    "format:check": "prettier --check \"js/**/*.js\" \"tests/**/*.js\" \"developerScripts/*.mjs\"",
-    "format": "prettier --write \"js/**/*.js\" \"tests/**/*.js\" \"developerScripts/*.mjs\""
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vite build --logLevel warn && node --test --test-concurrency=2 --test-timeout=8000 \"tests/**/*.test.js\"",
+    "lint": "eslint --max-warnings 0 .",
+    "types": "tsc -p jsconfig.json",
+    "format": "prettier --write \"src/**/*.{js,jsx}\" \"tests/**/*.js\" \"*.js\"",
+    "format:check": "prettier --check \"src/**/*.{js,jsx}\" \"tests/**/*.js\" \"*.js\"",
+    "check": "npm run format:check && npm run lint && npm run types && npm run build && npm test"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sortablejs": "^1.15.7"
   },
   "devDependencies": {
-    "eslint": "^9.39.0",
-    "espree": "^10.4.0",
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/sortablejs": "^1.15.8",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.0.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.0.0",
     "playwright": "1.63.0",
     "prettier": "^3.3.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
   }
 }

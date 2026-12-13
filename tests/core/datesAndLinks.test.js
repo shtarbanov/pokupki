@@ -1,8 +1,10 @@
 /* Dates (when a product is due, how long ago), links (made safe, their site) and reading a link
    and name out of text shared from a shop's app. */
-const test = require('node:test');
-const assert = require('node:assert');
-const { loadCore } = require('../coreInNode');
+import test from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadCore } from '../coreInNode.js';
 
 let core;
 test.before(async () => {
@@ -74,9 +76,10 @@ test('generic pictures: by name, else by category; else the first letter', () =>
   });
   assert.strictEqual(core.pictureFor({ name: 'Zebra widget' }), null);
   assert.strictEqual(core.initialOf({ name: ' zebra' }), 'Z');
-  // every picture named is a file in img/
-  const fs = require('node:fs');
-  const path = require('node:path');
+  // every picture named is a file in public/img/
   for (const [, file] of [...core.PICTURES_BY_NAME, ...core.PICTURES_BY_CATEGORY])
-    assert.ok(fs.existsSync(path.join(__dirname, '../../img', file + '.webp')), file);
+    assert.ok(
+      fs.existsSync(path.join(import.meta.dirname, '../../public/img', file + '.webp')),
+      file
+    );
 });

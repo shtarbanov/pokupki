@@ -1,8 +1,8 @@
 /* The shelf kept on this device: what it reads, what it saves and announces, lists and their
    categories, category edits and product order. */
-const test = require('node:test');
-const assert = require('node:assert');
-const { coreWithShelf } = require('../coreInNode');
+import test from 'node:test';
+import assert from 'node:assert';
+import { coreWithShelf } from '../coreInNode.js';
 
 const PRODUCTS = [
   { id: 'a', name: 'Milk', kind: 'regular', cat: 'Food & drinks', sub: '' },

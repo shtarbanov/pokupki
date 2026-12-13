@@ -1,8 +1,8 @@
 /* The Cart (adding a product, Got it, Undo), the list menu and a one-off list's progress, and
    the List window (a new list; renaming the Frequent list and a category). */
-const test = require('node:test');
-const assert = require('node:assert');
-const { openApp, OPEN_TIME_LIMIT, savedProducts, cardOf } = require('../helpers');
+import test from 'node:test';
+import assert from 'node:assert';
+import { openApp, OPEN_TIME_LIMIT, savedProducts, cardOf } from '../helpers.js';
 
 const app = {};
 test.before(async () => Object.assign(app, await openApp()), { timeout: OPEN_TIME_LIMIT });
@@ -52,11 +52,12 @@ test('New list: made, then shown', async () => {
   await page.waitForFunction(
     () => document.getElementById('listButtonName').textContent === 'Office'
   );
-  assert.deepStrictEqual(await page.evaluate(() => lists().map(list => list.name)), [
-    'Travel',
-    'Moving',
-    'Office'
-  ]);
+  assert.deepStrictEqual(
+    await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('restock-cats-__lists')).map(list => list.name)
+    ),
+    ['Travel', 'Moving', 'Office']
+  );
   assert.strictEqual(await page.textContent('#toastText'), 'Created “Office”');
 });
 
@@ -69,7 +70,9 @@ test('Edit list: renaming the Frequent list and a category moves its products al
   await page.click('#listCategoryChips [data-ci="1"]');
   await page.fill('#listCategoryRows .catRow.open input.cn', 'Cleaning stuff');
   await page.click('#saveList');
-  await page.waitForFunction(() => frequentListName() === 'Weekly');
+  await page.waitForFunction(
+    () => JSON.parse(localStorage.getItem('restock-cats-__rec') || '[]')[0] === 'Weekly'
+  );
   assert.strictEqual((await savedProducts(page))['Dish soap'].cat, 'Cleaning stuff');
   await page.click('#listButton');
   await page.click('#frequentListItem');

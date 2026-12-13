@@ -1,15 +1,15 @@
-/* The core (js/core) loaded in Node, with no browser, as the ES modules it is: each loadCore()
+/* The core (src/core) loaded in Node, with no browser, as the ES modules it is: each loadCore()
    imports a fresh copy of every core module, linked by its own imports. Node's module hooks give a
-   core's files an address of their own (pokupki-core://3/js/core/shelf.js, read from the folder),
+   core's files an address of their own (pokupki-core://3/src/core/shelf.js, read from the folder),
    and the files they import get the same core's, so each core has its own modules and state. The
    core has no screen code, so it runs as it is; a test of the shelf, its edits or the backups runs
    here in milliseconds. */
-const fs = require('node:fs');
-const path = require('node:path');
-const { registerHooks } = require('node:module');
+import fs from 'node:fs';
+import path from 'node:path';
+import { registerHooks } from 'node:module';
 
-const ROOT = path.resolve(__dirname, '..');
-// a core's file: pokupki-core://<tag>/js/…, read from the folder
+const ROOT = path.resolve(import.meta.dirname, '..');
+// a core's file: pokupki-core://<tag>/src/…, read from the folder
 const SCHEME = 'pokupki-core:';
 
 registerHooks({
@@ -32,13 +32,12 @@ registerHooks({
   }
 });
 
-/* The core's modules, in the order js/internalsForTests.js imports them. */
+/* The core's modules: every file of src/core. */
 const coreScripts = () =>
-  [
-    ...fs
-      .readFileSync(path.join(ROOT, 'js/internalsForTests.js'), 'utf8')
-      .matchAll(/from '\.\/(core\/[^']+)'/g)
-  ].map(match => 'js/' + match[1]);
+  fs
+    .readdirSync(path.join(ROOT, 'src/core'))
+    .filter(file => file.endsWith('.js'))
+    .map(file => 'src/core/' + file);
 
 let coresMade = 0;
 
@@ -94,4 +93,4 @@ async function coreWithShelf(initial = {}) {
   return { core, storage };
 }
 
-module.exports = { loadCore, coreScripts, memoryStorage, coreWithShelf };
+export { loadCore, coreScripts, memoryStorage, coreWithShelf };

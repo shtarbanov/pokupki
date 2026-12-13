@@ -1,9 +1,9 @@
 /* The Settings window (made from the windowBeside and fieldForm modules): its rows, View and Theme,
    Import (a spreadsheet, confirmed in the message window), Export (copied to the clipboard outside
    Claude) and Clear saved data. */
-const test = require('node:test');
-const assert = require('node:assert');
-const { openApp, OPEN_TIME_LIMIT, savedProducts, cardOf } = require('../helpers');
+import test from 'node:test';
+import assert from 'node:assert';
+import { openApp, OPEN_TIME_LIMIT, savedProducts, cardOf } from '../helpers.js';
 
 const app = {};
 test.before(
@@ -109,9 +109,7 @@ test('Clear saved data: asks, then deletes what the app keeps here and starts af
     page.waitForEvent('load'),
     page.locator('#messageWindow').getByRole('button', { name: 'Clear and start afresh' }).click()
   ]);
-  await page.waitForFunction(
-    () => window.PokupkiInternals && !document.getElementById('shelfStatus').hidden
-  );
+  await page.locator('#shelfStatus').waitFor();
   assert.deepStrictEqual(await page.evaluate(() => Object.keys(localStorage)), ['someone-else']);
   assert.match(await page.textContent('#productGrid'), /Your shelf is empty/);
 });

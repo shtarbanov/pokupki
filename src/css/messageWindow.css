@@ -1,0 +1,21 @@
+/* Message window (ui/MessageWindow.jsx): a window in the middle of the dimmed page, with a title, a
+   close button, a short message (its paragraphs, a note in grey) and buttons (primary, danger or
+   plain). */
+.messageWindow{box-sizing:border-box;width:min(460px,94vw);max-height:min(820px,90vh);padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);box-shadow:0 10px 30px rgba(10,14,30,.25);overflow:hidden}
+.messageWindow[open]{display:flex;flex-direction:column}
+.messageWindow::backdrop{background:rgba(10,14,30,.55)}
+.messageWindowHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 14px 6px 20px}
+.messageWindowTitle{margin:0;font:800 20px Archivo,system-ui,sans-serif}
+.messageWindowClose{flex:none;width:32px;height:32px;padding:0;border:0;border-radius:6px;background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer}
+.messageWindowClose:hover{background:var(--bg);color:var(--ink)}
+.messageWindowClose svg{width:18px;height:18px}
+.messageWindowBody{flex:1;min-height:0;overflow-y:auto;padding:6px 20px 16px}
+.messageWindowFooter{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:var(--card)}
+.messageWindowButton{min-height:34px;white-space:nowrap;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:600 15px Archivo,system-ui,sans-serif;cursor:pointer}
+.messageWindowButton:hover:not(:disabled){border-color:var(--blue)}
+.messageWindowButton:disabled{opacity:.5;cursor:default}
+.messageWindowButton.primary{background:var(--blue);border-color:var(--blue);color:var(--blueink)}
+.messageWindowButton.danger{color:var(--red)}
+.messageWindowClose:focus-visible,.messageWindowButton:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.messageParagraph{margin:0 0 8px;font-size:15px;line-height:1.5;color:var(--ink)}
+.messageParagraph.note{font-size:14px;color:var(--mute)}

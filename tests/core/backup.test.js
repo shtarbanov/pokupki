@@ -1,8 +1,8 @@
 /* Backups and spreadsheets: what Export writes, what Import reads, and importing either onto a
    shelf (adding, never deleting). */
-const test = require('node:test');
-const assert = require('node:assert');
-const { coreWithShelf } = require('../coreInNode');
+import test from 'node:test';
+import assert from 'node:assert';
+import { coreWithShelf } from '../coreInNode.js';
 
 const PRODUCTS = [
   {

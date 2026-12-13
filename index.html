@@ -1,7 +1,6 @@
 <!DOCTYPE html>
-<!-- Pokupki: the app page. Loads every stylesheet and script, in order (the order matters), and
-     holds the top bar, the chips, the product grid, the floating buttons, the product and list
-     windows and the toast. -->
+<!-- Pokupki: the app page. Vite builds it into dist/ with the app (src/main.jsx), which React
+     draws in #root. The icons are here; the Archivo font comes from Google Fonts. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -13,112 +12,10 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/theme.css?v=f793de3c">
-<link rel="stylesheet" href="css/allControls.css?v=957d918a">
-<link rel="stylesheet" href="css/topBar.css?v=6c93c2ea">
-<link rel="stylesheet" href="css/categoryChips.css?v=8a1f166d">
-<link rel="stylesheet" href="css/productCards.css?v=94b1f362">
-<link rel="stylesheet" href="css/floatingButtons.css?v=71f9dd77">
-<link rel="stylesheet" href="css/allWindows.css?v=f81a84d9">
-<link rel="stylesheet" href="css/productWindow.css?v=10f1d14a">
-<link rel="stylesheet" href="css/listWindow.css?v=b4e1b4c6">
-<link rel="stylesheet" href="css/toast.css?v=bc8e8c02">
-<link rel="stylesheet" href="js/ui/windowBeside/windowBeside.css?v=4df5c322">
-<link rel="stylesheet" href="js/ui/fieldForm/fieldForm.css?v=cde9d63e">
-<link rel="stylesheet" href="js/ui/windowModal/windowModal.css?v=c3ab3aa4">
-<link rel="stylesheet" href="css/_contentForMessageWindowModal.css?v=6efae231">
-<link rel="stylesheet" href="css/fromDiskNotice.css?v=8707659b">
 </head>
 <body>
-<main>
-  <div class="buyhead" id="cartHeading" hidden><strong><span id="cartHeadingIcon"></span>Cart</strong><button class="x bx" id="closeCart" aria-label="Close cart">×</button></div>
-  <div class="tools" id="tools">
-    <img class="logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%2233%2033%20446%20446%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236582ff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233b5bdb%22/%3E%3C/linearGradient%3E%3Cfilter%20id%3D%22sh%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22150%25%22%3E%3CfeDropShadow%20dx%3D%220%22%20dy%3D%226%22%20stdDeviation%3D%227%22%20flood-color%3D%22%2314205e%22%20flood-opacity%3D%22.28%22/%3E%3C/filter%3E%3Cfilter%20id%3D%22bs%22%20x%3D%22-30%25%22%20y%3D%22-30%25%22%20width%3D%22160%25%22%20height%3D%22160%25%22%3E%3CfeDropShadow%20dx%3D%220%22%20dy%3D%228%22%20stdDeviation%3D%2210%22%20flood-color%3D%22%2314205e%22%20flood-opacity%3D%22.45%22/%3E%3C/filter%3E%3C/defs%3E%3Cg%20filter%3D%22url%28%23sh%29%22%3E%3Crect%20x%3D%2239.0%22%20y%3D%2239.0%22%20width%3D%22212%22%20height%3D%22212%22%20rx%3D%2242.400000000000006%22%20fill%3D%22%23fff8db%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2839.0%2C39.0%29%20scale%281.590%29%22%3E%3Cpath%20d%3D%22M22%2058c0-22%2016-32%2038-32s38%2010%2038%2032c0%206-4%2010-8%2011v33a6%206%200%200%201-6%206H36a6%206%200%200%201-6-6V69c-4-1-8-5-8-11z%22%20fill%3D%22%23e8a25c%22/%3E%3Cpath%20d%3D%22M30%2058c0-16%2012-24%2030-24s30%208%2030%2024%22%20fill%3D%22none%22%20stroke%3D%22%23c87f3a%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M46%2052l-6%2010M62%2050l-6%2010M78%2052l-6%2010%22%20stroke%3D%22%23fbd5a5%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3C/g%3E%3Cg%20filter%3D%22url%28%23sh%29%22%3E%3Crect%20x%3D%22261.0%22%20y%3D%2239.0%22%20width%3D%22212%22%20height%3D%22212%22%20rx%3D%2242.400000000000006%22%20fill%3D%22%23ebfbee%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28282.2%2C39.0%29%20scale%281.590%29%22%3E%3Crect%20x%3D%2234%22%20y%3D%2234%22%20width%3D%2252%22%20height%3D%2274%22%20rx%3D%2212%22%20fill%3D%22%2340c057%22/%3E%3Crect%20x%3D%2230%22%20y%3D%2216%22%20width%3D%2260%22%20height%3D%2222%22%20rx%3D%227%22%20fill%3D%22%232b8a3e%22/%3E%3Cpath%20d%3D%22M36%2022v10M46%2022v10M56%2022v10M66%2022v10M76%2022v10M84%2022v10%22%20stroke%3D%22%2369db7c%22%20stroke-width%3D%223%22/%3E%3Crect%20x%3D%2240%22%20y%3D%2254%22%20width%3D%2240%22%20height%3D%2236%22%20rx%3D%227%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M60%2062v20M50%2072h20%22%20stroke%3D%22%232b8a3e%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22/%3E%3C/g%3E%3Cg%20filter%3D%22url%28%23sh%29%22%3E%3Crect%20x%3D%2239.0%22%20y%3D%22261.0%22%20width%3D%22212%22%20height%3D%22212%22%20rx%3D%2242.400000000000006%22%20fill%3D%22%23e7f5ff%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2839.0%2C282.2%29%20scale%281.590%29%22%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2248%22%20r%3D%2232%22%20fill%3D%22%23fcc419%22/%3E%3Cpath%20d%3D%22M44%2068c4%206%206%2010%206%2016h20c0-6%202-10%206-16z%22%20fill%3D%22%23fcc419%22/%3E%3Cpath%20d%3D%22M48%2044c0-8%206-14%2012-14%22%20stroke%3D%22%23fff3bf%22%20stroke-width%3D%226%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M52%2060l8%2010%208-10%22%20stroke%3D%22%23e67700%22%20stroke-width%3D%225%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M60%2070v14%22%20stroke%3D%22%23e67700%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Crect%20x%3D%2246%22%20y%3D%2284%22%20width%3D%2228%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%23868e96%22/%3E%3Crect%20x%3D%2248%22%20y%3D%2293%22%20width%3D%2224%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%23adb5bd%22/%3E%3Cpath%20d%3D%22M52%20102h16l-4%2010h-8z%22%20fill%3D%22%23495057%22/%3E%3C/g%3E%3Cg%20filter%3D%22url%28%23sh%29%22%3E%3Crect%20x%3D%22261.0%22%20y%3D%22261.0%22%20width%3D%22212%22%20height%3D%22212%22%20rx%3D%2242.400000000000006%22%20fill%3D%22%23fff0f6%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28282.2%2C282.2%29%20scale%281.590%29%22%3E%3Cg%20transform%3D%22translate%2812%2C8%29%20scale%28.82%29%20rotate%28-38%2060%2060%29%22%3E%3Cpath%20d%3D%22M30%2014h60l-10%2078c-1%206-9%2010-20%2010s-19-4-20-10z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23e64980%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M28%2014h64%22%20stroke%3D%22%23c2255c%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M36%2022h48%22%20stroke%3D%22%23f3a6c4%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M34%2044h52l-3%2026H37z%22%20fill%3D%22%23f783ac%22/%3E%3Cpath%20d%3D%22M42%2054c6-6%2012%206%2018%200s12%206%2018%200%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Crect%20x%3D%2250%22%20y%3D%22100%22%20width%3D%2220%22%20height%3D%228%22%20fill%3D%22%23e64980%22/%3E%3Crect%20x%3D%2244%22%20y%3D%22106%22%20width%3D%2232%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23e64980%22/%3E%3C/g%3E%3C/g%3E%3Cg%20filter%3D%22url%28%23bs%29%22%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%2296%22%20fill%3D%22%23ffd21f%22/%3E%3C/g%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%2296%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2212%22/%3E%3Cpath%20d%3D%22M210.8%20234.9A49.92%2049.92%200%200%201%20299.2%20231.0%22%20fill%3D%22none%22%20stroke%3D%22%231a1600%22%20stroke-width%3D%2219%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M310.3%20250.2L315.7%20217.7L279.4%20238.7z%22%20fill%3D%22%231a1600%22%20stroke%3D%22%231a1600%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M301.2%20277.1A49.92%2049.92%200%200%201%20212.8%20281.0%22%20fill%3D%22none%22%20stroke%3D%22%231a1600%22%20stroke-width%3D%2219%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M201.7%20261.8L196.3%20294.3L232.6%20273.3z%22%20fill%3D%22%231a1600%22%20stroke%3D%22%231a1600%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E" alt="Pokupki" width="42" height="42">
-    <div class="lmWrap">
-      <button class="listBtn" id="listButton" type="button" aria-haspopup="menu" aria-expanded="false"><span id="listButtonName">Frequent</span><b id="listButtonCount" hidden></b><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="listMenu" id="listMenu" role="menu" hidden>
-        <div class="mrow"><button class="mi" role="menuitemradio" id="frequentListItem" aria-selected="true"><span id="frequentListName">Frequent</span></button><button class="medit" type="button" data-edit="regular" aria-label="Edit list" title="Edit"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div>
-        <span id="oneOffListItems" style="display:contents"></span>
-        <button class="mi plus" id="newListItem" role="menuitem">＋ New list</button>
-      </div>
-    </div>
-    <input class="search topSearch" id="search" type="search" placeholder="Search" aria-label="Search products">
-    <div class="omWrap">
-      <button class="themeBtn" id="settingsButton" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
-      <input type="file" id="importFile" accept=".json,.csv,application/json,text/csv" hidden>
-    </div>
-  </div>
-  <div class="chips" id="categoryChips"></div>
-  <div class="subchips" id="subcategoryChips" hidden></div>
-  <div class="progress" id="listProgress" hidden></div>
-  <p class="note" id="shelfStatus">Loading your list…</p>
-  <div class="grid" id="productGrid"></div>
-</main>
-<button class="buyfab" id="cartButton" aria-pressed="false"><span id="cartButtonIcon"></span>Cart<b id="cartCount" hidden></b></button>
-<button class="fab" id="addProduct">+ Add product</button>
-<dialog id="productWindow">
-  <form class="f" id="productForm" method="dialog">
-    <div class="dhead"><h2 id="productWindowTitle">Add product</h2><button type="button" class="dx" id="productWindowClose" aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <input type="hidden" id="productList" value="regular">
-    <div class="kindRow"><span class="fLabel">List:</span><div class="kindPills" id="productListChoices" role="radiogroup" aria-label="List"></div></div>
-    <div id="productLinks"></div>
-    <div class="linkRow imgRow"><input id="productImageLink" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Image link" aria-label="Image link"><button type="button" class="pst" aria-label="Paste"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>Paste</button></div>
-    <p class="note" id="productNameNote" hidden></p>
-    <div class="top2">
-      <div class="ptile">
-        <label for="productPhotoFile" id="productPhoto" class="prev">📷<span>Photo</span><small>or paste</small></label>
-        <input type="file" accept="image/*" id="productPhotoFile" class="vh">
-        <button type="button" class="rm" id="removeProductPhoto" aria-label="Remove photo" hidden>×</button>
-      </div>
-      <div class="stack2">
-        <div class="pRow"><input id="productName" required placeholder="Product name" aria-label="Product name" autocomplete="off"><button type="button" class="pst ico" id="pasteProductName" aria-label="Paste name" title="Paste"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg></button></div>
-        <div class="pRow"><textarea id="productNotes" rows="1" placeholder="Notes (brand, size…)" aria-label="Notes"></textarea><button type="button" class="pst ico" id="pasteProductNotes" aria-label="Paste notes" title="Paste"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg></button></div>
-      </div>
-    </div>
-    <input type="hidden" id="productCategory"><input type="hidden" id="productSubcategory">
-    <div class="kindRow catRowL"><span class="fLabel">Category:</span><div class="kindPills catp" id="productCategoryChoices" role="radiogroup" aria-label="Category"></div></div>
-    <div class="kindPills subp" id="productSubcategoryChoices" role="radiogroup" aria-label="Subcategory" hidden></div>
-    <input id="productNewCategory" placeholder="New category name" aria-label="New category name" autocomplete="off" hidden>
-    <div class="footwrap">
-    <details id="productMore">
-      <summary>More</summary>
-      <div class="moregrid">
-        <div class="optrow">
-          <label class="reg">Rebuy every<span class="unit"><input id="productRebuyDays" type="number" min="1" inputmode="numeric" placeholder="e.g. 30"><span>days</span></span></label>
-          <label class="chk mov doneChk"><input type="checkbox" id="productBought"> Already bought</label>
-          <input type="checkbox" id="productInCart" class="vh" tabindex="-1" aria-hidden="true">
-          <span class="tipwrap"><button type="button" class="cartTgl" id="productCartButton" aria-pressed="false" aria-label="Add to Cart" aria-describedby="productCartHint"></button><span class="tip" id="productCartHint" role="tooltip">Not in your Cart. Tap to add it to your shopping list (the yellow Cart button).</span></span>
-        </div>
-        <button type="button" class="textbtn" id="addProductLink">+ Another order link</button>
-        <button type="button" class="ib danger delbtn" id="deleteProduct" hidden aria-label="Delete product" title="Delete"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg><span>Delete product</span></button>
-      </div>
-    </details>
-    <div class="iconbar">
-      <button type="submit" class="ib pri" id="saveProduct" aria-label="Save" title="Save"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Save</span></button>
-    </div>
-    </div>
-  </form>
-</dialog>
-<dialog id="listWindow">
-  <form class="f" id="listForm" method="dialog">
-    <div class="dhead"><h2 id="listWindowTitle">Edit list</h2><button type="button" class="dx" id="listWindowClose" aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <label>List name<input id="listWindowName" required autocomplete="off" placeholder="e.g. Baby, Office"></label>
-    <p class="note" id="listWindowNote" style="margin:0" hidden></p>
-    <div class="secHead">Categories</div>
-    <div class="kindPills" id="listCategoryChips"></div>
-    <div id="listCategoryRows"></div>
-    <div class="fbar">
-      <button type="button" class="btn danger" id="deleteList" hidden>Delete list</button>
-      <div class="right"><button type="submit" class="btn pri" id="saveList">Save</button></div>
-    </div>
-  </form>
-</dialog>
-<div class="toast" id="toast" hidden><span id="toastText"></span><button id="toastUndo">Undo</button></div>
-
-<script src="js/fromDiskNotice.js?v=8e1ecf6e" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
-<script type="importmap">{"imports":{"./js/core/backup.js":"./js/core/backup.js?v=d8b51953","./js/core/categoryEdits.js":"./js/core/categoryEdits.js?v=cccd7540","./js/core/coreEvents.js":"./js/core/coreEvents.js?v=e5cdfbdc","./js/core/dates.js":"./js/core/dates.js?v=b2715451","./js/core/links.js":"./js/core/links.js?v=751e8fd5","./js/core/lists.js":"./js/core/lists.js?v=dd0a0b82","./js/core/productOrder.js":"./js/core/productOrder.js?v=345f3b9f","./js/core/productPictures.js":"./js/core/productPictures.js?v=874b56ae","./js/core/shelf.js":"./js/core/shelf.js?v=92a881c0","./js/core/stores.js":"./js/core/stores.js?v=49e2702a","./js/ui/_colorsForModules.js":"./js/ui/_colorsForModules.js?v=d6df39e0","./js/ui/_contentForMessageWindowModal.js":"./js/ui/_contentForMessageWindowModal.js?v=da3864a1","./js/ui/_contentForSettingsWindowBeside.js":"./js/ui/_contentForSettingsWindowBeside.js?v=69446bb2","./js/ui/_tableForSettings.js":"./js/ui/_tableForSettings.js?v=0b9d3869","./js/ui/browserStorage.js":"./js/ui/browserStorage.js?v=50915bc2","./js/ui/clearSavedData.js":"./js/ui/clearSavedData.js?v=7ec2a8f6","./js/ui/dragToReorder.js":"./js/ui/dragToReorder.js?v=cf3c7c29","./js/ui/exportImport.js":"./js/ui/exportImport.js?v=a4b57a96","./js/ui/fieldForm/fieldForm.js":"./js/ui/fieldForm/fieldForm.js?v=7f928f61","./js/ui/floatingButtons.js":"./js/ui/floatingButtons.js?v=df0dbbc0","./js/ui/interfaceState.js":"./js/ui/interfaceState.js?v=9843eec3","./js/ui/listWindow.js":"./js/ui/listWindow.js?v=fcc508d1","./js/ui/pageHelpers.js":"./js/ui/pageHelpers.js?v=42da37ff","./js/ui/productGrid.js":"./js/ui/productGrid.js?v=fa33ddad","./js/ui/productWindow.js":"./js/ui/productWindow.js?v=2f457918","./js/ui/shelfConnection.js":"./js/ui/shelfConnection.js?v=1ead5e5e","./js/ui/themeAndLayout.js":"./js/ui/themeAndLayout.js?v=0702f200","./js/ui/toast.js":"./js/ui/toast.js?v=6b0017b7","./js/ui/topBar.js":"./js/ui/topBar.js?v=f043baef","./js/ui/windowBeside/windowBeside.js":"./js/ui/windowBeside/windowBeside.js?v=dde81c81","./js/ui/windowModal/windowModal.js":"./js/ui/windowModal/windowModal.js?v=0bf5834c"}}</script>
-<script src="js/internalsForTests.js?v=23ed9505" type="module"></script>
-<script src="js/main.js?v=fc09764e" type="module"></script>
+<div id="root"></div>
+<noscript>Pokupki needs JavaScript.</noscript>
+<script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
