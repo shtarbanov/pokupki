@@ -47,7 +47,6 @@ select.sort{height:46px;border:1px solid var(--line);border-radius:12px;backgrou
 .chip .n{font-size:13px;opacity:.6;margin-left:2px}
 .chip.edit{min-width:44px;font-size:17px;border-style:dashed;color:var(--mute);font-weight:600}
 [hidden]{display:none!important}
-#optMenu .mi{font-size:15px;font-weight:500;min-height:40px}
 .ph{container-type:size}
 .ph span.emo{width:min(70cqh,62cqw);height:min(70cqh,62cqw);opacity:1;display:block}
 .ph img.rem+.fb{display:none}
@@ -121,12 +120,6 @@ dialog{scrollbar-width:none;max-height:calc(100dvh - 32px)!important}dialog::-we
 .omWrap{position:relative;flex:none}
 .omWrap>button.themeBtn{height:36px;width:36px;min-width:36px;padding:0;border-radius:10px;justify-content:center}
 .omWrap>button.themeBtn svg{width:18px;height:18px}
-#optMenu{left:auto;right:0;min-width:220px;gap:4px;padding:10px}
-#optMenu .mi.danger{color:var(--red);border-top:1px solid var(--line);border-radius:0 0 10px 10px;margin-top:6px}
-.mh{font-size:12px;font-weight:700;color:var(--mute);padding:4px 4px 0}
-.segrow{display:flex;gap:4px;background:var(--bg);border-radius:10px;padding:3px}
-.sg{flex:1;height:34px;border:0;border-radius:8px;background:transparent;color:var(--mute);font-weight:600;font-size:14px}
-.sg[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 /* compact top bar */
 .tools .lmWrap .listBtn{height:36px;font-size:15px;font-weight:700;padding:0 8px 0 12px;gap:4px;border-radius:10px}
 .tools .lmWrap .listBtn svg{width:16px;height:16px}
@@ -367,18 +360,8 @@ form.f{padding:20px;display:grid;gap:14px}
     <button class="themeBtn" id="layBtn" type="button" hidden></button>
     <button class="themeBtn" id="themeBtn" type="button" hidden></button>
     <div class="omWrap">
-      <button class="themeBtn" id="optBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="View and theme" title="View and theme"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
-      <div class="listMenu optMenu" id="optMenu" role="menu" hidden>
-        <div class="mh">Your data</div>
-        <button class="mi" id="exJson" type="button">Export</button>
-        <button class="mi" id="imBtn" type="button">Import</button>
-        <input type="file" id="imFile" accept=".json,.csv,application/json,text/csv" hidden>
-        <div class="mh">View</div>
-        <div class="segrow"><button class="sg" data-lay="grid">Grid</button><button class="sg" data-lay="list">List</button></div>
-        <div class="mh">Theme</div>
-        <div class="segrow"><button class="sg" data-th="auto">Auto</button><button class="sg" data-th="light">Light</button><button class="sg" data-th="dark">Dark</button></div>
-        <button class="mi danger" id="clrBtn" type="button">Clear saved data…</button>
-      </div>
+      <button class="themeBtn" id="optBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+      <input type="file" id="imFile" accept=".json,.csv,application/json,text/csv" hidden>
     </div>
   </div>
   <div class="chips" id="chips"></div>
@@ -476,6 +459,1509 @@ form.f{padding:20px;display:grid;gap:14px}
 </dialog>
 <div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
 
+<!-- module windowBeside: copied unchanged from PneumaticStudio_MODULES (windowBeside/), but for "export"; change it there, then copy it again -->
+<style>
+/* Window beside a button (windowBeside.js): its frame and its arrow aiming at the button (on its
+   right edge when the window is on the button's left, class flip), its title bar and buttons, and
+   the areas on its far side, its bottom and the corner between them that resize it, which are not
+   drawn: the cursor shows them (the corner only when focused, as arrow keys resize it). Colors and
+   the title font are the host's, set by the script as --windowBeside-… variables. Below a button
+   (class windowBesideBelow) the arrow is on its top edge; a body that fits its content
+   (windowBesideFitsContent) scrolls when the screen is too short for it. A detached window
+   (windowBesideDetached) has no arrow, and its title bar drags it. */
+.windowBeside {
+  position: fixed;
+  z-index: 20;
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+  padding: 12px 14px;
+  background: var(--windowBeside-surface);
+  color: var(--windowBeside-text);
+  border: 1px solid var(--windowBeside-line);
+  border-radius: 10px;
+  box-shadow: var(--windowBeside-shadow);
+}
+.windowBeside[hidden] {
+  display: none;
+}
+.windowBeside::before,
+.windowBeside::after {
+  content: '';
+  position: absolute;
+  top: var(--windowBeside-arrow-y, 28px);
+  width: 0;
+  height: 0;
+  border: solid transparent;
+  transform: translateY(-50%);
+}
+.windowBeside::before {
+  left: -10px;
+  border-width: 10px 10px 10px 0;
+  border-right-color: var(--windowBeside-line);
+}
+.windowBeside::after {
+  left: -8.5px;
+  border-width: 9px 9px 9px 0;
+  border-right-color: var(--windowBeside-surface);
+}
+.windowBeside.flip::before {
+  left: auto;
+  right: -10px;
+  border-width: 10px 0 10px 10px;
+  border-color: transparent transparent transparent var(--windowBeside-line);
+}
+.windowBeside.flip::after {
+  left: auto;
+  right: -8.5px;
+  border-width: 9px 0 9px 9px;
+  border-color: transparent transparent transparent var(--windowBeside-surface);
+}
+.windowBeside.windowBesideBelow::before,
+.windowBeside.windowBesideBelow::after {
+  top: auto;
+  right: auto;
+  left: var(--windowBeside-arrow-x, 28px);
+  transform: translateX(-50%);
+}
+.windowBeside.windowBesideBelow::before {
+  top: -10px;
+  border-width: 0 10px 10px;
+  border-color: transparent transparent var(--windowBeside-line);
+}
+.windowBeside.windowBesideBelow::after {
+  top: -8.5px;
+  border-width: 0 9px 9px;
+  border-color: transparent transparent var(--windowBeside-surface);
+}
+.windowBesideFitsContent > .windowBesideBody {
+  max-height: calc(100vh - 100px);
+  overflow: auto;
+}
+.windowBesideHead {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: -4px -6px 6px 0;
+}
+.windowBesideTitle {
+  margin: 0 auto 0 0;
+  font: var(--windowBeside-title-font);
+}
+/* with no title shown, the title bar's buttons float in the top right corner, over the body */
+.windowBesideNoTitle > .windowBesideHead {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  margin: 0;
+  z-index: 1;
+}
+.windowBesideButton {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--windowBeside-muted-text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.windowBesideButton:hover:not(:disabled) {
+  background: var(--windowBeside-hover);
+  color: var(--windowBeside-text);
+}
+.windowBesideButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.windowBesideButton:focus-visible,
+.windowBesideResize:focus-visible {
+  outline: 2px solid var(--windowBeside-accent);
+}
+.windowBesideButton svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.windowBesideResize {
+  position: absolute;
+  touch-action: none;
+}
+.windowBesideResize[data-resize='side'] {
+  top: 0;
+  bottom: 0;
+  right: -4px;
+  width: 8px;
+  cursor: ew-resize;
+}
+.windowBeside.flip > .windowBesideResize[data-resize='side'] {
+  right: auto;
+  left: -4px;
+}
+.windowBesideResize[data-resize='bottom'] {
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 8px;
+  cursor: ns-resize;
+}
+.windowBesideResize[data-resize='corner'] {
+  right: -6px;
+  bottom: -6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  cursor: nwse-resize;
+}
+.windowBeside.flip > .windowBesideResize[data-resize='corner'] {
+  right: auto;
+  left: -6px;
+  cursor: nesw-resize;
+}
+/* detached: no arrow; its title bar moves it; every edge and corner resizes it */
+.windowBesideDetached::before,
+.windowBesideDetached::after {
+  display: none;
+}
+.windowBesideDetached > .windowBesideHead {
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+/* the edges and corners only a detached window has, over the title bar's edge */
+.windowBesideResize[data-resize='left'],
+.windowBesideResize[data-resize='top'],
+.windowBesideResize[data-resize='topLeft'],
+.windowBesideResize[data-resize='topRight'],
+.windowBesideResize[data-resize='bottomLeft'] {
+  display: none;
+  z-index: 1;
+}
+.windowBesideDetached > .windowBesideResize[data-resize] {
+  display: block;
+}
+.windowBesideResize[data-resize='left'] {
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  width: 8px;
+  cursor: ew-resize;
+}
+.windowBesideResize[data-resize='top'] {
+  left: 0;
+  right: 0;
+  top: -4px;
+  height: 8px;
+  cursor: ns-resize;
+}
+.windowBesideResize[data-resize='topLeft'],
+.windowBesideResize[data-resize='topRight'],
+.windowBesideResize[data-resize='bottomLeft'] {
+  width: 16px;
+  height: 16px;
+}
+.windowBesideResize[data-resize='topLeft'] {
+  left: -6px;
+  top: -6px;
+  cursor: nwse-resize;
+}
+.windowBesideResize[data-resize='topRight'] {
+  right: -6px;
+  top: -6px;
+  cursor: nesw-resize;
+}
+.windowBesideResize[data-resize='bottomLeft'] {
+  left: -6px;
+  bottom: -6px;
+  cursor: nesw-resize;
+}
+</style>
+<script>
+/* Window beside a button: the one thing a host page uses. windowBeside.create(options) makes a
+   window that opens beside a button (to its right, or to its left when there is no room there;
+   below it when there is room on neither side, as on a phone) or below it (going right from the
+   button, or left when there is no room), with an arrow aiming at the button, a title bar of the
+   host's buttons, a body the host fills, and areas on its far side (away from the arrow), its
+   bottom and the corner between them that resize it. A press outside it or Escape closes it; each
+   time it opens, it has its original size again. The host can detach it (detach(), say from a
+   title bar button): it then loses its arrow, stays where it is however its button moves, or with
+   no button at all, is moved by dragging its title bar, is resized from any edge or corner, and
+   stays open on a press outside it and on Escape, until it is closed or attached again; it opens
+   attached. Like every module it is a block: it knows nothing of the page and takes everything as
+   inputs, with no defaults. A page can have any number of them.
+
+   options:
+     id            the window element's id
+     parent        the element it is put in (it is placed with position: fixed)
+     placement     'side' (beside the button; under it when neither side has room) or 'below'
+                   (under it)
+     title         its title, at the left of its title bar (setTitle() changes it); it names the
+                   window for screen readers even when it is not shown
+     showTitle     true to show the title, false for none: the title bar's buttons then float in
+                   the top right corner, over the body
+     buttons       the title bar's buttons, left to right: [{ name, label, icon, hint, onClick }],
+                   icon SVG markup, hint the text shown on hovering (in hintAttribute)
+     hintAttribute the attribute that holds hints: 'title', or the page's own ('data-tooltip')
+     resizeLabel   the corner's accessible name
+     resizeHint    the corner's hint
+     size          { width, bodyHeight } in pixels as it opens; width 'content' for a window just
+                   as wide as what is in it needs (measured each time it opens), bodyHeight
+                   'content' for a body as tall as what is in it (up to the screen, then scrolling)
+                   until the window is resized
+     minSize       { width, bodyHeight }, the least the window is resized to, in pixels; width
+                   'content' for no narrower than what is in it needs
+     colors        surface, line, text, mutedText, hover (a hovered button's background), accent
+                   (focus outlines), shadow (a CSS box-shadow); any CSS colors
+     titleFont     the title's CSS font, for example "600 14px system-ui, sans-serif"
+     onResize({ width, bodyHeight })  each time its size changes (on opening too): the host sizes
+                   what is in the body to bodyHeight (with bodyHeight 'content' the window sizes
+                   its body itself)
+     onClose()     after it closes
+     staysOpenFor(event)  true for a press outside the window that leaves it open (a press on the
+                   button it is beside always does)
+   returns:
+     element       the window element
+     body          its body, which the host fills
+     open(buttonNow)  opens it, at its original size, beside the element buttonNow() returns
+                   (asked again each time it is placed: null closes it)
+     close()       closes it (then onClose is called)
+     isOpen()      whether it is open
+     place()       places it again beside its button, after the page around it moved (a
+                   detached window only stays on the screen)
+     detach()      detaches it, where it is (see above)
+     attach()      puts a detached window back beside its button, closing it if there is none
+     isDetached()  whether it is detached
+     setTitle(text)  changes its title
+     button(name)  one of its title bar buttons, by name (to disable it)
+   Every input is required: a missing one is an error naming it. An Escape something in the
+   window has used (calling preventDefault) leaves it open.
+   Its stylesheet is windowBeside/windowBeside.css. */
+const windowBeside = (() => {
+  // pixels between the window and the button, and kept clear around the screen's edges
+  const GAP = 12,
+    EDGE = 8,
+    // pixels from the arrow to the near end of the window's side (or top, below a button)
+    ARROW = 28;
+  const button = b =>
+    '<button class="windowBesideButton" data-name="' +
+    b.name +
+    '" aria-label="' +
+    b.label +
+    '">' +
+    b.icon +
+    '</button>';
+  const resizeArea = which =>
+    '<span class="windowBesideResize" data-resize="' + which + '" aria-hidden="true"></span>';
+
+  /* Every input is required: a missing one is an error naming it. */
+  function checkInputs(options) {
+    const needs = name => {
+      throw new Error('A window beside a button needs ' + name);
+    };
+    for (const key of ['id', 'title', 'hintAttribute', 'resizeLabel', 'resizeHint', 'titleFont'])
+      if (typeof options[key] !== 'string') needs(key + ', a text');
+    if (typeof options.showTitle !== 'boolean') needs('showTitle, true or false');
+    if (!(options.parent instanceof Element)) needs('parent, an element');
+    if (options.placement !== 'side' && options.placement !== 'below')
+      needs("placement, 'side' or 'below'");
+    if (!Array.isArray(options.buttons)) needs('buttons, a list');
+    for (const b of options.buttons)
+      for (const key of ['name', 'label', 'icon', 'hint'])
+        if (typeof b[key] !== 'string' || typeof b.onClick !== 'function')
+          needs('buttons with name, label, icon, hint and onClick');
+    for (const key of ['size', 'minSize'])
+      for (const part of ['width', 'bodyHeight'])
+        if (
+          !(options[key] && options[key][part] > 0) &&
+          !(
+            options[key] &&
+            options[key][part] === 'content' &&
+            (key === 'size' || part === 'width')
+          )
+        )
+          needs(
+            key +
+              '.' +
+              part +
+              ", in pixels ('content' for size.width, size.bodyHeight or minSize.width)"
+          );
+    for (const key of ['surface', 'line', 'text', 'mutedText', 'hover', 'accent', 'shadow'])
+      if (!(options.colors && typeof options.colors[key] === 'string')) needs('colors.' + key);
+    for (const key of ['onResize', 'onClose', 'staysOpenFor'])
+      if (typeof options[key] !== 'function') needs(key + ', a function');
+  }
+
+  function create(options) {
+    checkInputs(options);
+    const element = document.createElement('div');
+    element.id = options.id;
+    const fitsContent = options.size.bodyHeight === 'content';
+    element.className =
+      'windowBeside' +
+      (fitsContent ? ' windowBesideFitsContent' : '') +
+      (options.showTitle ? '' : ' windowBesideNoTitle');
+    element.hidden = true;
+    element.setAttribute('role', 'dialog');
+    element.innerHTML =
+      '<div class="windowBesideHead"><h4 class="windowBesideTitle"></h4>' +
+      options.buttons.map(button).join('') +
+      '</div><div class="windowBesideBody"></div>' +
+      resizeArea('side') +
+      resizeArea('bottom') +
+      // a detached window's other edges and corners
+      ['left', 'top', 'topLeft', 'topRight', 'bottomLeft'].map(resizeArea).join('') +
+      '<span class="windowBesideResize" data-resize="corner" role="button" tabindex="0"></span>';
+    const colors = options.colors;
+    for (const [name, value] of Object.entries({
+      surface: colors.surface,
+      line: colors.line,
+      text: colors.text,
+      'muted-text': colors.mutedText,
+      hover: colors.hover,
+      accent: colors.accent,
+      shadow: colors.shadow,
+      'title-font': options.titleFont
+    }))
+      element.style.setProperty('--windowBeside-' + name, value);
+    const titleElement = element.querySelector('.windowBesideTitle'),
+      body = element.querySelector('.windowBesideBody'),
+      corner = element.querySelector('[data-resize=corner]');
+    titleElement.id = options.id + 'Title';
+    element.setAttribute('aria-labelledby', titleElement.id);
+    titleElement.textContent = options.title;
+    titleElement.hidden = !options.showTitle; // still the window's name
+    corner.setAttribute('aria-label', options.resizeLabel);
+    corner.setAttribute(options.hintAttribute, options.resizeHint);
+    for (const b of options.buttons) {
+      const made = element.querySelector(`[data-name="${b.name}"]`);
+      made.setAttribute(options.hintAttribute, b.hint);
+      made.addEventListener('click', b.onClick);
+    }
+    options.parent.append(element);
+
+    let anchor = () => null,
+      size = { ...options.size },
+      detached = false;
+    const isOpen = () => !element.hidden;
+
+    /* Beside the button (or below it), kept on the screen, with its arrow (--windowBeside-arrow-y,
+       or -x below a button) aiming at the button's middle. A window on the left stays there while
+       it fits, so resizing it does not make it jump. Closes when there is no button to be
+       beside. */
+    function place() {
+      if (!isOpen()) return;
+      if (detached) return keepOnScreen();
+      const b = anchor();
+      if (!b) return close();
+      const r = b.getBoundingClientRect(),
+        w = element.offsetWidth,
+        h = element.offsetHeight,
+        wasFlipped = element.classList.contains('flip');
+      let left, top, arrow;
+      // beside it when one side has room, else below it
+      const below =
+        options.placement === 'below' ||
+        (r.right + GAP + w > innerWidth - EDGE && r.left - w - GAP < EDGE);
+      element.classList.toggle('windowBesideBelow', below);
+      if (below) {
+        // going right from the button's middle, or left from it (flip)
+        const mid = r.left + r.width / 2,
+          fitsRight = mid - ARROW + w <= innerWidth - EDGE,
+          fitsLeft = mid + ARROW - w >= EDGE,
+          flip = wasFlipped ? fitsLeft || !fitsRight : !fitsRight;
+        left = flip ? Math.min(innerWidth - EDGE, mid + ARROW) - w : mid - ARROW;
+        left = Math.max(EDGE, Math.min(innerWidth - w - EDGE, left));
+        top = r.bottom + GAP;
+        arrow = ['--windowBeside-arrow-x', mid - left];
+        element.classList.toggle('flip', flip);
+      } else {
+        const fitsRight = r.right + GAP + w <= innerWidth - EDGE,
+          fitsLeft = r.left - w - GAP >= EDGE,
+          flip = wasFlipped ? fitsLeft || !fitsRight : !fitsRight,
+          mid = r.top + r.height / 2;
+        left = flip ? Math.max(EDGE, r.left - w - GAP) : r.right + GAP;
+        top = Math.max(EDGE, Math.min(innerHeight - h - EDGE, mid - ARROW));
+        arrow = ['--windowBeside-arrow-y', mid - top];
+        element.classList.toggle('flip', flip);
+      }
+      element.style.left = left + 'px';
+      element.style.top = top + 'px';
+      element.style.setProperty(arrow[0], arrow[1] + 'px');
+    }
+    // a detached window: wholly on the screen where it fits, its title bar always
+    function keepOnScreen() {
+      const w = element.offsetWidth,
+        h = element.offsetHeight;
+      element.style.left =
+        Math.max(EDGE, Math.min(innerWidth - w - EDGE, element.offsetLeft)) + 'px';
+      element.style.top =
+        Math.max(EDGE, Math.min(innerHeight - h - EDGE, element.offsetTop)) + 'px';
+    }
+    function detach() {
+      if (!isOpen() || detached) return;
+      detached = true;
+      // no arrow, and it grows to the right and down
+      element.classList.remove('flip', 'windowBesideBelow');
+      element.classList.add('windowBesideDetached');
+      keepOnScreen();
+    }
+    function attach() {
+      if (!detached) return;
+      detached = false;
+      element.classList.remove('windowBesideDetached');
+      place();
+    }
+    /* The body's height: with bodyHeight 'content', as tall as what is in it ('content') until
+       the window is made taller or shorter, then the height given. */
+    function setBodyHeight(bodyHeight) {
+      if (fitsContent) body.style.height = bodyHeight === 'content' ? '' : bodyHeight + 'px';
+    }
+    const isFittingContent = () => fitsContent && !body.style.height;
+    // a body that fits its content, measured in whole pixels rounded up, so that fixing the body
+    // at that height leaves nothing to scroll
+    const contentHeight = () => Math.ceil(body.getBoundingClientRect().height);
+    // the size now, with a body that fits its content measured (what is in it may have changed)
+    function sizeNow() {
+      if (isFittingContent()) size.bodyHeight = contentHeight();
+      return { ...size };
+    }
+    // the width what is in it needs, in whole pixels rounded up
+    function contentWidth() {
+      element.style.width = 'max-content';
+      return Math.ceil(element.getBoundingClientRect().width);
+    }
+    function resize(width, bodyHeight) {
+      const least = options.minSize.width === 'content' ? contentWidth() : options.minSize.width,
+        newWidth = Math.max(least, width === 'content' ? contentWidth() : Math.floor(width));
+      element.style.width = newWidth + 'px';
+      if (bodyHeight === 'content') {
+        setBodyHeight('content');
+        size = { width: newWidth, bodyHeight: contentHeight() };
+      } else {
+        size = {
+          width: newWidth,
+          bodyHeight: Math.max(options.minSize.bodyHeight, Math.floor(bodyHeight))
+        };
+        setBodyHeight(size.bodyHeight);
+      }
+      options.onResize({ ...size });
+      place();
+    }
+    /* Opens beside the element that buttonNow() returns (asked again each time it is placed:
+       null closes it), at its original size, on the right if it fits. */
+    function open(buttonNow) {
+      anchor = buttonNow;
+      // open and detached already: it stays as it is, where it is
+      if (isOpen() && detached) return;
+      element.classList.remove('flip');
+      element.hidden = false;
+      resize(options.size.width, options.size.bodyHeight);
+    }
+    function close() {
+      if (!isOpen()) return;
+      element.hidden = true;
+      detached = false;
+      element.classList.remove('windowBesideDetached');
+      options.onClose();
+    }
+
+    /* A press outside closes it. Whether the press was inside is read from the event's path, kept
+       as it was when the press began: what is pressed may redraw, and so leave the window. */
+    document.addEventListener('pointerdown', event => {
+      if (!isOpen() || detached || event.composedPath().includes(element)) return;
+      const b = anchor();
+      if ((b && b.contains(event.target)) || options.staysOpenFor(event)) return;
+      close();
+    });
+    // Escape closes it, giving the focus back to its button if the focus was in it
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !isOpen() || detached) return;
+      const focusInside = element.contains(document.activeElement),
+        b = anchor();
+      close();
+      if (focusInside && b) b.focus();
+    });
+    addEventListener('resize', place);
+
+    /* Dragging a detached window's title bar (not its buttons) moves it, kept on the screen. */
+    const head = element.querySelector('.windowBesideHead');
+    let moving = null;
+    head.addEventListener('pointerdown', event => {
+      if (!detached || event.button !== 0 || event.target.closest('button')) return;
+      event.preventDefault();
+      head.setPointerCapture(event.pointerId);
+      moving = { x: event.clientX - element.offsetLeft, y: event.clientY - element.offsetTop };
+    });
+    head.addEventListener('pointermove', event => {
+      if (!moving) return;
+      element.style.left = event.clientX - moving.x + 'px';
+      element.style.top = event.clientY - moving.y + 'px';
+      keepOnScreen();
+    });
+    for (const type of ['pointerup', 'pointercancel'])
+      head.addEventListener(type, () => {
+        moving = null;
+      });
+
+    /* ---- resizing ----
+       The side with the arrow stays beside the button, so the far side follows the pointer, as do
+       the bottom and the corner. A detached window has no arrow: every edge and corner follows the
+       pointer, the opposite ones staying put. While dragging, the window stays on the screen and
+       on its side. */
+    // how far each edge can go out, staying on the screen
+    function room() {
+      const box = element.getBoundingClientRect();
+      return {
+        left: box.left - EDGE,
+        right: innerWidth - EDGE - box.right,
+        top: box.top - EDGE,
+        bottom: innerHeight - EDGE - box.bottom
+      };
+    }
+    // the side away from the button: 1 the right, -1 the left (on the button's left, class flip)
+    const farSide = () => (element.classList.contains('flip') ? -1 : 1);
+    // which way a handle moves the window's edges: x -1 its left, 1 its right; y -1 its top, 1 its
+    // bottom
+    function edgesMovedBy(name) {
+      const far = farSide();
+      return {
+        side: { x: far, y: 0 },
+        bottom: { x: 0, y: 1 },
+        corner: { x: far, y: 1 },
+        left: { x: -1, y: 0 },
+        top: { x: 0, y: -1 },
+        topLeft: { x: -1, y: -1 },
+        topRight: { x: 1, y: -1 },
+        bottomLeft: { x: -1, y: 1 }
+      }[name];
+    }
+    let resizing = null;
+    for (const handle of element.querySelectorAll('[data-resize]')) {
+      handle.addEventListener('pointerdown', event => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        handle.setPointerCapture(event.pointerId);
+        const edges = edgesMovedBy(handle.dataset.resize);
+        resizing = {
+          handle,
+          edges,
+          x: event.clientX,
+          y: event.clientY,
+          left: element.offsetLeft,
+          top: element.offsetTop,
+          size: sizeNow(),
+          room: room(),
+          // only wider or narrower: a body that fits its content goes on fitting it
+          keepsContentHeight: edges.y === 0 && isFittingContent()
+        };
+      });
+      handle.addEventListener('pointermove', event => {
+        const r = resizing;
+        if (!r || r.handle !== handle) return;
+        const { x, y } = r.edges,
+          outward = x ? Math.min(x < 0 ? r.room.left : r.room.right, (event.clientX - r.x) * x) : 0,
+          downward = y
+            ? Math.min(y < 0 ? r.room.top : r.room.bottom, (event.clientY - r.y) * y)
+            : 0;
+        resize(
+          r.size.width + outward,
+          r.keepsContentHeight ? 'content' : r.size.bodyHeight + downward
+        );
+        // the left or top edge moved: the right or bottom one stays where it was
+        if (x < 0) element.style.left = r.left + r.size.width - size.width + 'px';
+        if (y < 0) element.style.top = r.top + r.size.bodyHeight - size.bodyHeight + 'px';
+      });
+      for (const type of ['pointerup', 'pointercancel'])
+        handle.addEventListener(type, () => {
+          resizing = null;
+        });
+    }
+    // double-clicking the corner: the original size
+    corner.addEventListener('dblclick', () => resize(options.size.width, options.size.bodyHeight));
+    // arrow keys on the corner: left and right move the far side, up and down the bottom
+    corner.addEventListener('keydown', event => {
+      const step = {
+        ArrowLeft: [-10, 0],
+        ArrowRight: [10, 0],
+        ArrowUp: [0, -10],
+        ArrowDown: [0, 10]
+      }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const r = room(),
+        far = farSide(),
+        keepsContentHeight = step[1] === 0 && isFittingContent(),
+        now = sizeNow();
+      resize(
+        now.width + Math.min(far < 0 ? r.left : r.right, step[0] * far),
+        keepsContentHeight ? 'content' : now.bodyHeight + Math.min(r.bottom, step[1])
+      );
+    });
+
+    return {
+      element,
+      body,
+      open,
+      close,
+      isOpen,
+      place,
+      detach,
+      attach,
+      isDetached: () => detached,
+      setTitle: text => {
+        titleElement.textContent = text;
+      },
+      // a title bar button, by name (to disable it)
+      button: name => element.querySelector(`[data-name="${name}"]`)
+    };
+  }
+  return { create };
+})();
+</script>
+<!-- module fieldForm: copied unchanged from PneumaticStudio_MODULES (fieldForm/), but for "export"; change it there, then copy it again -->
+<style>
+/* Field form (fieldForm.js): sections, under a heading and a line where the host asks; rows with
+   their title beside or above their control (or beside it, aligned with other rows'), rowGap apart, or after another row's control, or in columns side by side; icon
+   choice buttons apart and text ones joined in a bar, radio buttons, a number box with its unit, a slider, an on/off switch and a
+   full-width button. Its colors, fonts and row gap are the host's, set by the script. */
+.fieldForm {
+  color: var(--fieldForm-text);
+  font: var(--fieldForm-font);
+}
+.fieldFormSection + .fieldFormSection {
+  margin-top: var(--fieldForm-sectionGap);
+}
+.fieldFormSection.withLine {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--fieldForm-line);
+}
+.fieldFormHeading {
+  margin: 0 0 var(--fieldForm-rowGap);
+  font: var(--fieldForm-headingFont);
+  color: var(--fieldForm-mutedText);
+}
+.fieldFormRow + .fieldFormRow {
+  margin-top: var(--fieldForm-rowGap);
+}
+.fieldFormRow.beside {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* a row whose control starts where the other aligned rows' controls do */
+.fieldFormRow.aligned {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fieldFormRow.aligned > .fieldFormTitle {
+  flex: none;
+  width: var(--fieldForm-alignedTitleWidth);
+}
+/* a row placed after another's control, on its line */
+.fieldFormLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.fieldFormRow.after {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 0;
+}
+.fieldFormRow.below > .fieldFormTitle,
+.fieldFormRow.column > .fieldFormTitle {
+  margin-bottom: 4px;
+}
+/* columns side by side, each starting at a row placed 'column' */
+.fieldFormColumns {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+.fieldFormTitle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--fieldForm-titleFont);
+  color: var(--fieldForm-title);
+}
+.fieldFormNote:empty {
+  display: none;
+}
+.fieldFormNote {
+  color: var(--fieldForm-mutedText);
+}
+
+.fieldForm button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.fieldForm button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.fieldForm :focus-visible {
+  outline: 2px solid var(--fieldForm-accent);
+  outline-offset: 1px;
+}
+
+/* the help button after a title (or before it) */
+.fieldForm .fieldFormHelp {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--fieldForm-mutedText);
+  display: grid;
+  place-items: center;
+}
+.fieldForm .fieldFormHelp:hover {
+  color: var(--fieldForm-accent);
+}
+.fieldFormHelp svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* choice buttons: icon ones apart, at their size, the chosen one outlined; text ones joined in a
+   bar sharing its width, the chosen one filled */
+.fieldFormChoices {
+  display: flex;
+}
+.fieldFormChoices.apart {
+  gap: 6px;
+}
+.fieldFormChoice {
+  border: 1px solid var(--fieldForm-line);
+  background: var(--fieldForm-surface);
+}
+.fieldFormChoice:hover:not(:disabled) {
+  border-color: var(--fieldForm-accent);
+}
+.apart .fieldFormChoice {
+  width: 44px;
+  height: 38px;
+  padding: 0;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+}
+/* with titles under the icons, as in a right-click menu's row: the buttons sharing the row's width
+   (each as wide as its title needs, at least), with no border; the chosen one in accent on a faint
+   wash of it (no outline, which crowds the row) */
+.fieldFormChoices.apart.titled {
+  gap: 2px;
+}
+.apart.titled .fieldFormChoice {
+  flex: 1 1 0;
+  min-width: max-content;
+  width: auto;
+  height: auto;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border-color: transparent;
+  background: none;
+}
+.apart.titled .fieldFormChoice:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--fieldForm-selected);
+}
+.apart.titled .fieldFormChoice[aria-pressed='true'] {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--fieldForm-accent) 14%, transparent);
+  box-shadow: none;
+}
+.fieldFormChoiceTitle {
+  font: var(--fieldForm-font);
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.apart .fieldFormChoice:hover:not(:disabled),
+.apart .fieldFormChoice[aria-pressed='true'] {
+  color: var(--fieldForm-accent);
+}
+.apart .fieldFormChoice[aria-pressed='true'] {
+  border-color: var(--fieldForm-accent);
+  background: var(--fieldForm-selected);
+  box-shadow: inset 0 0 0 1px var(--fieldForm-accent);
+}
+.fieldFormChoice svg {
+  width: var(--fieldForm-iconSize);
+  height: var(--fieldForm-iconSize);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fieldForm .joined .fieldFormChoice {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 30px;
+  padding: 5px 8px;
+  border-radius: 0;
+  font: var(--fieldForm-choiceFont);
+  line-height: 1.25;
+}
+.joined .fieldFormChoice + .fieldFormChoice {
+  margin-left: -1px;
+}
+.joined .fieldFormChoice:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.joined .fieldFormChoice:last-child {
+  border-radius: 0 6px 6px 0;
+}
+.fieldForm .joined .fieldFormChoice[aria-pressed='true'] {
+  position: relative;
+  border-color: var(--fieldForm-accent);
+  background: var(--fieldForm-accent);
+  color: var(--fieldForm-onAccent);
+}
+
+.fieldFormRadios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.fieldFormRadio {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.fieldFormRadio.unavailable {
+  color: var(--fieldForm-mutedText);
+  cursor: default;
+}
+.fieldFormRadio input,
+.fieldFormToggle {
+  accent-color: var(--fieldForm-accent);
+  margin: 0;
+}
+
+.fieldFormNumber {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 1px solid var(--fieldForm-line);
+  border-radius: 5px;
+  background: var(--fieldForm-surface);
+}
+.fieldFormNumber:focus-within {
+  border-color: var(--fieldForm-accent);
+}
+.fieldFormNumber input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.fieldFormUnit {
+  color: var(--fieldForm-mutedText);
+}
+
+/* the slider over a few steps, the step's title beside it */
+.fieldFormSlider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fieldFormSlider input {
+  width: 120px;
+  margin: 0;
+  accent-color: var(--fieldForm-accent);
+  cursor: pointer;
+}
+.fieldFormSlider output {
+  min-width: 24px;
+  color: var(--fieldForm-mutedText);
+}
+
+/* the on/off switch: a track with a knob, on in the accent color */
+.fieldFormToggle {
+  appearance: none;
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--fieldForm-line);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.fieldFormToggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--fieldForm-surface);
+  transition: transform 0.15s;
+}
+.fieldFormToggle:checked {
+  background: var(--fieldForm-accent);
+}
+.fieldFormToggle:checked::after {
+  transform: translateX(16px);
+}
+
+.fieldForm .fieldFormButton {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--fieldForm-line);
+  border-radius: 6px;
+  background: var(--fieldForm-surface);
+  font: var(--fieldForm-buttonFont);
+}
+.fieldFormButton:hover {
+  border-color: var(--fieldForm-accent);
+}
+.fieldForm .fieldFormButton.danger {
+  color: var(--fieldForm-danger);
+}
+/* an entry opening a menu of its own, as in a right-click menu: its text inside its fill */
+.fieldForm .fieldFormButton.menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  font: var(--fieldForm-font);
+  color: var(--fieldForm-text);
+  text-align: left;
+}
+.fieldForm .fieldFormButton.menu:hover,
+.fieldForm .fieldFormButton.menu:focus-visible,
+.fieldForm .fieldFormButton.menu[aria-expanded='true'] {
+  background: var(--fieldForm-selected);
+  outline: none;
+}
+.fieldFormButtonArrow {
+  color: var(--fieldForm-mutedText);
+  font-size: 16px;
+  line-height: 1;
+}
+</style>
+<script>
+/* Field form: the one thing a host page uses. fieldForm.create(options) makes a form of rows in
+   sections, each row a title and a control: buttons to choose one of a few (with text or icons),
+   radio buttons, a number box with its unit, a slider over a few steps (with the step's name
+   beside it), an on/off switch, or a button. show(sections) fills it; a person's change shows at
+   once and is told to onChange, and the host may answer with setValue (to put back a value it
+   refuses). Settings and properties windows are made from it. Like every module it is a block: it
+   knows nothing of the page and takes everything as inputs, with no defaults.
+
+   options:
+     id             the form element's id
+     parent         the element it is put in
+     hintAttribute  the attribute hints are put in, for the page's hints (data-tooltip)
+     colors         text, title (the rows' titles), mutedText (headings, units, notes), line
+                    (borders and dividers), surface (a control's background), selected (a chosen
+                    icon button's background), accent (what is chosen, focus), onAccent (the text
+                    of a chosen text button, which is filled with accent), danger (the text of a
+                    button that deletes); any CSS colors
+     font           the controls' CSS font, for example '13px system-ui, sans-serif'
+     titleFont      the rows' titles' CSS font
+     headingFont    the sections' headings' CSS font
+     choiceFont     the text choice buttons' CSS font
+     buttonFont     the button rows' CSS font
+     rowGap         pixels between one row and the next
+     sectionGap     pixels above a section with no line, after another: more than rowGap sets
+                    it apart as a group (a section with a line has the line's own room)
+     alignedTitleWidth  pixels the title of a row placed 'aligned' takes, so the controls of such
+                    rows start at the same place
+     onChange       called with (name, value) when a person changes a row's value
+     onPress        called with (name) when a person presses a button row
+     onHelp         called with (name) when a person presses a row's help button
+   returns:
+     element        the form element
+     show(sections)  fills the form with these sections, in order
+     setValue(name, value)  shows this value in row `name` (not told to onChange)
+     setNote(name, html)  replaces the note under row `name`
+     shownValue(name)  the value row `name` shows
+   A section is { heading, line, rows }: heading a text, or null for none; line true for a line
+   above it. A row is { name, kind, title } and, by kind:
+     choice    choices, value, place: buttons, one pressed; each choice is
+               { value, title, icon, hint, disabled }, icon SVG markup shown instead of the title
+               (which is then its label) or null, hint and disabled optional. Icons on every
+               choice or none: icon buttons stand apart, the chosen one outlined, and the row
+               has iconSize (the icons' width and height in pixels) and titlesUnderIcons (true:
+               each title small under its icon, as in a right-click menu's row: the buttons
+               share the row's width, with no border, the chosen one in accent on a faint wash
+               of it; false: icons only); text buttons are joined in a bar, the chosen one filled
+     radio     choices, value, place: radio buttons, each choice { value, title, hint, disabled }
+     number    value, min, max, step, unit, place: a number box; min and max a number or null,
+               step a number or 'any', unit a text ('' for none). A box left empty or not a number
+               shows its value again, unchanged; the host checks the range
+     slider    steps, value, place: a slider over the steps, the step's title beside it; steps
+               are { value, title }, smallest first; a change is told while the slider moves
+     toggle    value (true or false), place: an on/off switch
+     button    look ('plain', 'danger' or 'menu'): a button as wide as the form, its title its
+               text; 'menu' is an entry opening a menu of its own, as in a right-click menu: its
+               title on the left and › on the right, with no border or fill, filled with the
+               selected color when hovered and while aria-expanded is true (the host sets it
+               while its menu is open)
+   place is 'beside' (the control on the title's right), 'aligned' (the control right after the
+   title, which is alignedTitleWidth wide: the controls of aligned rows line up), 'below' (under it), 'after' (the row,
+   its title then its control, on the line of the row before's control, to its right; that row
+   is not a button, and a section's first row is not 'after') or 'column' (the row, its control
+   under its title, starting a column of its own beside the rows before it in its section, which
+   holds the rows after it up to the next 'column'; a section's first row is not 'column'). Any
+   row may have
+   hint (a hint on its title), help (a help button after its title, with this hint, calling
+   onHelp; before the title when helpBefore is true) and note (HTML under the control, which the
+   host trusts). A colon ending a title is left out of its controls' accessible names.
+   Every input is required: a missing one is an error naming it.
+   Its stylesheet is fieldForm/fieldForm.css. */
+const fieldForm = (() => {
+  const KINDS = ['choice', 'radio', 'number', 'slider', 'toggle', 'button'];
+  const COLORS = [
+    'text',
+    'title',
+    'mutedText',
+    'line',
+    'surface',
+    'selected',
+    'accent',
+    'onAccent',
+    'danger'
+  ];
+
+  function checkInputs(options) {
+    const needs = name => {
+      throw new Error('A field form needs ' + name);
+    };
+    for (const key of [
+      'id',
+      'hintAttribute',
+      'font',
+      'titleFont',
+      'headingFont',
+      'choiceFont',
+      'buttonFont'
+    ])
+      if (!(typeof options[key] === 'string' && options[key])) needs(key + ', a text');
+    if (!(options.parent instanceof Element)) needs('parent, an element');
+    for (const key of COLORS)
+      if (!(options.colors && typeof options.colors[key] === 'string')) needs('colors.' + key);
+    for (const key of ['rowGap', 'sectionGap', 'alignedTitleWidth'])
+      if (!(options[key] >= 0)) needs(key + ', in pixels');
+    for (const key of ['onChange', 'onPress', 'onHelp'])
+      if (typeof options[key] !== 'function') needs(key + ', a function');
+  }
+
+  /* Throws an error naming what row `row` lacks. */
+  function checkRow(row, names) {
+    const lacks = what => {
+      throw new Error('Field form row ' + (row.name || '(no name)') + ' needs ' + what);
+    };
+    if (!(typeof row.name === 'string' && row.name)) lacks('name, a text');
+    if (names.has(row.name)) lacks('a name of its own');
+    names.add(row.name);
+    if (!KINDS.includes(row.kind)) lacks('kind, one of ' + KINDS.join(', '));
+    if (typeof row.title !== 'string') lacks('title, a text');
+    if (row.kind === 'button') {
+      if (!['plain', 'danger', 'menu'].includes(row.look))
+        lacks("look, 'plain', 'danger' or 'menu'");
+      return;
+    }
+    if (!['beside', 'aligned', 'below', 'after', 'column'].includes(row.place))
+      lacks("place, 'beside', 'aligned', 'below', 'after' or 'column'");
+    if (row.kind === 'choice' || row.kind === 'radio') {
+      if (!(Array.isArray(row.choices) && row.choices.length)) lacks('choices');
+      for (const choice of row.choices) {
+        if (typeof choice.title !== 'string') lacks('a title for each choice');
+        if (row.kind === 'choice' && choice.icon !== null && typeof choice.icon !== 'string')
+          lacks('an icon (SVG markup, or null) for each choice');
+      }
+      if (row.kind === 'choice' && new Set(row.choices.map(choice => !!choice.icon)).size > 1)
+        lacks('icons on every choice or none');
+      if (row.kind === 'choice' && row.choices[0].icon && !(row.iconSize > 0))
+        lacks('iconSize, in pixels, for its icons');
+      if (row.kind === 'choice' && row.choices[0].icon && typeof row.titlesUnderIcons !== 'boolean')
+        lacks('titlesUnderIcons, true or false, for its icons');
+      if (!row.choices.some(choice => choice.value === row.value))
+        lacks('a value among its choices');
+    }
+    if (row.kind === 'slider') {
+      if (!(Array.isArray(row.steps) && row.steps.length > 1)) lacks('steps, two or more');
+      if (!row.steps.some(step => step.value === row.value)) lacks('a value among its steps');
+      for (const step of row.steps)
+        if (typeof step.title !== 'string') lacks('a title for each step');
+    }
+    if (row.kind === 'number') {
+      if (!Number.isFinite(row.value)) lacks('value, a number');
+      for (const key of ['min', 'max'])
+        if (row[key] !== null && !Number.isFinite(row[key])) lacks(key + ', a number or null');
+      if (!(row.step === 'any' || row.step > 0)) lacks("step, a number or 'any'");
+      if (typeof row.unit !== 'string') lacks("unit, a text ('' for none)");
+    }
+    if (row.kind === 'toggle' && typeof row.value !== 'boolean') lacks('value, true or false');
+  }
+
+  const escapeText = text =>
+    String(text).replace(
+      /[&<>"']/g,
+      ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]
+    );
+
+  function create(options) {
+    checkInputs(options);
+    const element = document.createElement('div');
+    element.id = options.id;
+    element.className = 'fieldForm';
+    for (const name of COLORS)
+      element.style.setProperty('--fieldForm-' + name, options.colors[name]);
+    for (const name of ['font', 'titleFont', 'headingFont', 'choiceFont', 'buttonFont'])
+      element.style.setProperty('--fieldForm-' + name, options[name]);
+    element.style.setProperty('--fieldForm-rowGap', options.rowGap + 'px');
+    element.style.setProperty('--fieldForm-sectionGap', options.sectionGap + 'px');
+    element.style.setProperty('--fieldForm-alignedTitleWidth', options.alignedTitleWidth + 'px');
+    options.parent.append(element);
+
+    // each row shown, by name, and the value it shows
+    let rows = new Map();
+    const values = new Map();
+
+    const hint = text => (text ? ' ' + options.hintAttribute + '="' + escapeText(text) + '"' : '');
+    const pressed = on => ' aria-pressed="' + on + '"';
+    const disabled = on => (on ? ' disabled' : '');
+
+    // a control's accessible name: its row's title, without a colon after it
+    const controlName = row => row.title.replace(/:$/, '');
+    const helpButton = row =>
+      row.help
+        ? '<button type="button" class="fieldFormHelp" aria-label="' +
+          escapeText('About ' + controlName(row)) +
+          '"' +
+          hint(row.help) +
+          '><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/>' +
+          '<path d="M9.5 9.2a2.6 2.6 0 0 1 5 1c0 1.8-2.5 2.2-2.5 3.8M12 17.3v.2"/></svg></button>'
+        : '';
+    const titleMarkup = row =>
+      '<div class="fieldFormTitle">' +
+      (row.helpBefore ? helpButton(row) : '') +
+      '<span' +
+      hint(row.hint) +
+      '>' +
+      escapeText(row.title) +
+      '</span>' +
+      (row.helpBefore ? '' : helpButton(row)) +
+      '</div>';
+
+    const choiceButton = (row, choice, i) =>
+      '<button type="button" class="fieldFormChoice" data-index="' +
+      i +
+      '"' +
+      pressed(choice.value === row.value) +
+      (choice.icon ? ' aria-label="' + escapeText(choice.title) + '"' : '') +
+      hint(choice.hint) +
+      disabled(choice.disabled) +
+      '>' +
+      (choice.icon
+        ? choice.icon +
+          (row.titlesUnderIcons
+            ? '<span class="fieldFormChoiceTitle" aria-hidden="true">' +
+              escapeText(choice.title) +
+              '</span>'
+            : '')
+        : escapeText(choice.title)) +
+      '</button>';
+    const radioButton = (row, choice, i) =>
+      '<label class="fieldFormRadio' +
+      (choice.disabled ? ' unavailable' : '') +
+      '"' +
+      hint(choice.hint) +
+      '><input type="radio" name="' +
+      escapeText(options.id + '-' + row.name) +
+      '" data-index="' +
+      i +
+      '"' +
+      (choice.value === row.value ? ' checked' : '') +
+      disabled(choice.disabled) +
+      '>' +
+      escapeText(choice.title) +
+      '</label>';
+    const stepIndex = (row, stepValue) => row.steps.findIndex(step => step.value === stepValue);
+    const sliderMarkup = row => {
+      const i = stepIndex(row, row.value);
+      return (
+        '<div class="fieldFormSlider"><input type="range" min="0" max="' +
+        (row.steps.length - 1) +
+        '" step="1" value="' +
+        i +
+        '" aria-label="' +
+        escapeText(controlName(row)) +
+        '" aria-valuetext="' +
+        escapeText(row.steps[i].title) +
+        '"><output>' +
+        escapeText(row.steps[i].title) +
+        '</output></div>'
+      );
+    };
+    const numberMarkup = row =>
+      '<span class="fieldFormNumber"><input type="number" value="' +
+      row.value +
+      '"' +
+      (row.min === null ? '' : ' min="' + row.min + '"') +
+      (row.max === null ? '' : ' max="' + row.max + '"') +
+      ' step="' +
+      row.step +
+      '" aria-label="' +
+      escapeText(controlName(row)) +
+      '">' +
+      (row.unit ? '<span class="fieldFormUnit">' + escapeText(row.unit) + '</span>' : '') +
+      '</span>';
+
+    const CONTROLS = {
+      choice: row =>
+        '<div class="fieldFormChoices ' +
+        (row.choices[0].icon
+          ? 'apart' +
+            (row.titlesUnderIcons ? ' titled' : '') +
+            '" style="--fieldForm-iconSize: ' +
+            row.iconSize +
+            'px'
+          : 'joined') +
+        '" role="group" aria-label="' +
+        escapeText(controlName(row)) +
+        '">' +
+        row.choices.map((choice, i) => choiceButton(row, choice, i)).join('') +
+        '</div>',
+      radio: row =>
+        '<div class="fieldFormRadios" role="radiogroup" aria-label="' +
+        escapeText(controlName(row)) +
+        '">' +
+        row.choices.map((choice, i) => radioButton(row, choice, i)).join('') +
+        '</div>',
+      number: numberMarkup,
+      slider: sliderMarkup,
+      toggle: row =>
+        '<input type="checkbox" role="switch" class="fieldFormToggle" aria-label="' +
+        escapeText(controlName(row)) +
+        '"' +
+        (row.value ? ' checked' : '') +
+        '>'
+    };
+    const noteMarkup = row => '<div class="fieldFormNote">' + (row.note || '') + '</div>';
+    // the row's control, with the rows placed after it on its line
+    const controlLine = (row, afterRows) =>
+      afterRows.length
+        ? '<div class="fieldFormLine">' +
+          CONTROLS[row.kind](row) +
+          afterRows.map(each => rowMarkup(each, [])).join('') +
+          '</div>'
+        : CONTROLS[row.kind](row);
+    const rowMarkup = (row, afterRows) =>
+      row.kind === 'button'
+        ? '<div class="fieldFormRow" data-name="' +
+          escapeText(row.name) +
+          '"><button type="button" class="fieldFormButton ' +
+          row.look +
+          '"' +
+          hint(row.hint) +
+          '>' +
+          (row.look === 'menu'
+            ? '<span>' +
+              escapeText(row.title) +
+              '</span><span class="fieldFormButtonArrow" aria-hidden="true">›</span>'
+            : escapeText(row.title)) +
+          '</button>' +
+          noteMarkup(row) +
+          '</div>'
+        : '<div class="fieldFormRow ' +
+          row.place +
+          '" data-name="' +
+          escapeText(row.name) +
+          '">' +
+          titleMarkup(row) +
+          controlLine(row, afterRows) +
+          noteMarkup(row) +
+          '</div>';
+    // rows, each with the rows placed after it on its line
+    const rowsMarkup = sectionRows =>
+      sectionRows
+        .map((row, i) => {
+          if (row.place === 'after') return '';
+          const next = sectionRows.slice(i + 1),
+            end = next.findIndex(each => each.place !== 'after');
+          return rowMarkup(row, end < 0 ? next : next.slice(0, end));
+        })
+        .join('');
+    // a section's rows, in columns side by side where a row starts one ('column')
+    function columnsMarkup(sectionRows) {
+      if (!sectionRows.some(row => row.place === 'column')) return rowsMarkup(sectionRows);
+      const columns = [[]];
+      for (const row of sectionRows) {
+        if (row.place === 'column') columns.push([]);
+        columns.at(-1).push(row);
+      }
+      return (
+        '<div class="fieldFormColumns">' +
+        columns
+          .map(column => '<div class="fieldFormColumn">' + rowsMarkup(column) + '</div>')
+          .join('') +
+        '</div>'
+      );
+    }
+    const sectionMarkup = section =>
+      '<section class="fieldFormSection' +
+      (section.line ? ' withLine' : '') +
+      '">' +
+      (section.heading === null
+        ? ''
+        : '<h3 class="fieldFormHeading">' + escapeText(section.heading) + '</h3>') +
+      columnsMarkup(section.rows) +
+      '</section>';
+
+    function show(sections) {
+      if (!Array.isArray(sections)) throw new Error('A field form shows a list of sections');
+      const names = new Set();
+      for (const section of sections) {
+        if (!(section.heading === null || typeof section.heading === 'string'))
+          throw new Error('A field form section needs heading, a text or null');
+        if (typeof section.line !== 'boolean')
+          throw new Error('A field form section needs line, true or false');
+        if (!Array.isArray(section.rows)) throw new Error('A field form section needs rows');
+        section.rows.forEach((row, i) => {
+          checkRow(row, names);
+          if (row.place === 'after' && (i === 0 || section.rows[i - 1].kind === 'button'))
+            throw new Error(
+              'Field form row ' + row.name + ' (after) needs a row before it, not a button'
+            );
+          if (row.place === 'column' && i === 0)
+            throw new Error('Field form row ' + row.name + ' (column) needs a row before it');
+        });
+      }
+      rows = new Map(sections.flatMap(section => section.rows.map(row => [row.name, row])));
+      values.clear();
+      for (const row of rows.values()) if (row.kind !== 'button') values.set(row.name, row.value);
+      element.innerHTML = sections.map(sectionMarkup).join('');
+    }
+
+    const rowElement = name =>
+      [...element.querySelectorAll('.fieldFormRow')].find(each => each.dataset.name === name);
+    // what matches `selector` in row element `place`, not in a row placed after it
+    const inRow = (place, selector) =>
+      [...place.querySelectorAll(selector)].filter(each => each.closest('.fieldFormRow') === place);
+    function shownRow(name) {
+      const row = rows.get(name);
+      if (!row) throw new Error('The field form has no row ' + name);
+      return row;
+    }
+
+    /* Shows `value` in row `name`, in place (what has the keys keeps them). */
+    function setValue(name, newValue) {
+      const row = shownRow(name),
+        place = rowElement(name);
+      if (row.kind === 'button') throw new Error('Field form row ' + name + ' is a button');
+      if (row.kind === 'choice' || row.kind === 'radio') {
+        const i = row.choices.findIndex(choice => choice.value === newValue);
+        if (i < 0) throw new Error('Field form row ' + name + ' has no choice ' + newValue);
+        inRow(place, '[data-index]').forEach(each => {
+          const on = +each.dataset.index === i;
+          if (row.kind === 'choice') each.setAttribute('aria-pressed', String(on));
+          else each.checked = on;
+        });
+      } else if (row.kind === 'slider') {
+        const i = stepIndex(row, newValue);
+        if (i < 0) throw new Error('Field form row ' + name + ' has no step ' + newValue);
+        const slider = inRow(place, 'input')[0];
+        slider.value = String(i);
+        slider.setAttribute('aria-valuetext', row.steps[i].title);
+        inRow(place, 'output')[0].textContent = row.steps[i].title;
+      } else if (row.kind === 'number') {
+        if (!Number.isFinite(newValue))
+          throw new Error('Field form row ' + name + ' takes a number');
+        inRow(place, 'input')[0].value = String(newValue);
+      } else {
+        if (typeof newValue !== 'boolean')
+          throw new Error('Field form row ' + name + ' takes true or false');
+        inRow(place, 'input')[0].checked = newValue;
+      }
+      values.set(name, newValue);
+    }
+    function setNote(name, html) {
+      shownRow(name);
+      inRow(rowElement(name), '.fieldFormNote')[0].innerHTML = html;
+    }
+    function shownValue(name) {
+      shownRow(name);
+      return values.get(name);
+    }
+
+    /* A person's change: shown, kept, then told to the host. */
+    function changed(name, newValue) {
+      if (newValue === values.get(name)) return;
+      setValue(name, newValue);
+      options.onChange(name, newValue);
+    }
+    const eventRow = event => {
+      const place = event.target.closest('.fieldFormRow');
+      return place && element.contains(place) ? rows.get(place.dataset.name) : null;
+    };
+    element.addEventListener('click', event => {
+      const row = eventRow(event);
+      if (!row) return;
+      if (event.target.closest('.fieldFormHelp')) return options.onHelp(row.name);
+      if (event.target.closest('.fieldFormButton')) return options.onPress(row.name);
+      const choice = event.target.closest('.fieldFormChoice');
+      if (choice) changed(row.name, row.choices[+choice.dataset.index].value);
+    });
+    // a slider tells each step it moves to, while it moves
+    element.addEventListener('input', event => {
+      const row = eventRow(event);
+      if (row && row.kind === 'slider') changed(row.name, row.steps[+event.target.value].value);
+    });
+    element.addEventListener('change', event => {
+      const row = eventRow(event);
+      if (!row) return;
+      if (row.kind === 'radio') changed(row.name, row.choices[+event.target.dataset.index].value);
+      else if (row.kind === 'toggle') changed(row.name, event.target.checked);
+      else if (row.kind === 'number') {
+        const typed = event.target.value.trim();
+        if (typed === '' || !Number.isFinite(+typed)) setValue(row.name, values.get(row.name));
+        else changed(row.name, +typed);
+      }
+    });
+
+    return { element, show, setValue, setNote, shownValue };
+  }
+
+  return { create };
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
 {
@@ -968,8 +2454,8 @@ async function offerFile(filename,data){
   try{await navigator.clipboard.writeText(typeof data==='string'?data:'');toast('Download isn’t available here, so the data was copied to your clipboard.')}catch{toast('Couldn’t export here. Try in the Claude app or browser.',false)}
 }
 const stamp=()=>iso(today());
-$('exJson').onclick=e=>{e.stopPropagation();closeOpt();offerFile(`pokupki-backup-${stamp()}.json`,JSON.stringify(buildBackup(),null,1))};
-$('imBtn').onclick=e=>{e.stopPropagation();closeOpt();$('imFile').value='';$('imFile').click()};
+const exportBackup=()=>offerFile(`pokupki-backup-${stamp()}.json`,JSON.stringify(buildBackup(),null,1));
+const chooseImport=()=>{$('imFile').value='';$('imFile').click()};
 function parseCsv(t){t=t.replace(/^﻿/,'');const rows=[];let row=[],cell='',q=false;
   for(let i=0;i<t.length;i++){const ch=t[i];
     if(q){if(ch==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}
@@ -1027,30 +2513,53 @@ $('iform').addEventListener('submit',async e=>{
   }catch(err){toast(n?`Imported ${n}, then something went wrong. Try again for the rest.`:'Import failed. Try again.',false)}
   pending=null;$('iGo').disabled=false;$('iGo').textContent='Import';$('idlg').close();render();
 });
-/* ---------- options menu (view + theme) ---------- */
-function syncOpt(){for(const b of document.querySelectorAll('#optMenu [data-lay]'))b.setAttribute('aria-pressed',b.dataset.lay===layout);for(const b of document.querySelectorAll('#optMenu [data-th]'))b.setAttribute('aria-pressed',b.dataset.th===theme)}
+/* ---------- settings window: made from the windowBeside and fieldForm modules, as
+   PneumaticStudio's Settings window is; the ⋯ button opens it below itself ---------- */
+const MODULE_COLORS={
+  windowBeside:{surface:'var(--card)',line:'var(--line)',text:'var(--ink)',mutedText:'var(--mute)',hover:'var(--bg)',accent:'var(--blue)',shadow:'0 10px 30px rgba(10,14,30,.25)'},
+  fieldForm:{text:'var(--ink)',title:'var(--ink)',mutedText:'var(--mute)',line:'var(--line)',surface:'var(--bg)',selected:'var(--selbg)',accent:'var(--blue)',onAccent:'var(--blueink)',danger:'var(--red)'}};
+const FONT='system-ui, sans-serif';
+const settingsWindow=windowBeside.create({id:'settingsWindow',parent:document.body,placement:'below',title:'Settings',showTitle:false,buttons:[],
+  hintAttribute:'title',resizeLabel:'Resize the window',resizeHint:'Drag to resize. Double-click: original size',
+  size:{width:'content',bodyHeight:'content'},minSize:{width:'content',bodyHeight:80},colors:MODULE_COLORS.windowBeside,
+  titleFont:`600 14px ${FONT}`,onResize:()=>{},onClose:()=>$('optBtn').setAttribute('aria-expanded','false'),staysOpenFor:()=>false});
+/* Every setting: a fieldForm row, with read() for its value now and change(value) or press(). */
+const SETTINGS=[
+  {name:'exportData',kind:'button',title:'Export',look:'plain',section:'Your data',hint:'Save all your products and lists in a file',press:exportBackup},
+  {name:'importData',kind:'button',title:'Import',look:'plain',section:'Your data',hint:'Add products and lists from a file',press:chooseImport},
+  {name:'layout',kind:'choice',title:'View',place:'below',section:null,choices:[{value:'grid',title:'Grid',icon:null},{value:'list',title:'List',icon:null}],
+    read:()=>layout,change:v=>{layout=v;try{localStorage.setItem('restock-layout',layout)}catch{};applyLayout()}},
+  {name:'theme',kind:'choice',title:'Theme',place:'below',section:null,choices:Object.keys(THEMES).map(k=>({value:k,title:THEMES[k].label,icon:null,hint:k==='auto'?'Follows your device':''})),
+    read:()=>theme,change:v=>{theme=v;try{localStorage.setItem('restock-theme',theme)}catch{};applyTheme()}},
+  {name:'clearSaved',kind:'button',title:'Clear saved data…',look:'danger',section:null,sectionStart:true,hint:'Delete what this app keeps in this browser, and start afresh',press:()=>askToClearSavedData()}];
+const settingNamed=n=>SETTINGS.find(x=>x.name===n);
+/* The form's sections: a new one where the heading changes or a setting starts one (with a line). */
+function settingsSections(){const out=[];let sec;
+  for(const x of SETTINGS){if(!out.length||x.sectionStart||x.section!==sec)out.push({heading:x.section,line:out.length>0,rows:[]});sec=x.section;
+    out.at(-1).rows.push(x.read?{...x,value:x.read()}:x)}
+  return out}
+const settingsForm=fieldForm.create({id:'settingsForm',parent:settingsWindow.body,hintAttribute:'title',colors:MODULE_COLORS.fieldForm,
+  font:`13px/1.45 ${FONT}`,titleFont:`14px/1.45 ${FONT}`,headingFont:`600 12px ${FONT}`,choiceFont:`500 13px/1.25 ${FONT}`,buttonFont:`500 14px ${FONT}`,
+  rowGap:8,sectionGap:16,alignedTitleWidth:56,
+  onChange:(n,v)=>{settingNamed(n).change(v);syncOpt()},
+  onPress:n=>{settingsWindow.close();settingNamed(n).press()},onHelp:()=>{}});
+/* Shows every setting's value as it is now (the theme can change from elsewhere). */
+function syncOpt(){if(!settingsWindow.isOpen())return;for(const x of SETTINGS)if(x.read&&settingsForm.shownValue(x.name)!==x.read())settingsForm.setValue(x.name,x.read())}
 window.syncOpt=syncOpt;
+$('optBtn').onclick=e=>{e.stopPropagation();if(settingsWindow.isOpen())return settingsWindow.close();
+  settingsForm.show(settingsSections());settingsWindow.open(()=>$('optBtn'));$('optBtn').setAttribute('aria-expanded','true')};
 /* ---------- clear saved data: deletes everything this app keeps in this browser
    (every localStorage key starting with "restock-"), after asking, then reloads.
    A list saved in the shared database and exported files are not touched. ---------- */
-$('clrBtn').onclick=e=>{e.stopPropagation();closeOpt();
+function askToClearSavedData(){
   const local=!store||store.local;
   $('cSum').textContent=local?'Delete your products, lists, categories and settings kept in this browser?':'Delete the settings kept in this browser (view, layout and theme)?';
   $('cNote').textContent=local?'This cannot be undone. To keep your products, Export them first. Files you exported are not affected.':'Your products and lists are saved in the shared database and are kept.';
-  $('cdlg').showModal()};
+  $('cdlg').showModal()}
 $('cX').onclick=()=>$('cdlg').close();
 $('cform').onsubmit=e=>{e.preventDefault();
   try{for(const k of Object.keys(localStorage))if(k.startsWith('restock-'))localStorage.removeItem(k)}catch{}
   location.reload()};
-const closeOpt=()=>{$('optMenu').hidden=true;$('optBtn').setAttribute('aria-expanded','false')};
-$('optBtn').onclick=e=>{e.stopPropagation();const o=$('optMenu').hidden;$('optMenu').hidden=!o;$('optBtn').setAttribute('aria-expanded',o);syncOpt()};
-$('optMenu').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('.sg');if(!b)return;
-  if(b.dataset.lay){layout=b.dataset.lay;try{localStorage.setItem('restock-layout',layout)}catch{};applyLayout()}
-  if(b.dataset.th){theme=b.dataset.th;try{localStorage.setItem('restock-theme',theme)}catch{};applyTheme()}
-  syncOpt()});
-document.addEventListener('click',e=>{if(!e.target.closest('.omWrap'))closeOpt()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOpt()});
-syncOpt();
 /* ---------- list menu + search ---------- */
 const closeMenu=()=>{$('listMenu').hidden=true;$('listBtn').setAttribute('aria-expanded','false')};
 $('listBtn').onclick=e=>{e.stopPropagation();const open=$('listMenu').hidden;$('listMenu').hidden=!open;$('listBtn').setAttribute('aria-expanded',open)};
