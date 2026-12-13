@@ -266,7 +266,7 @@ details#more summary::-webkit-details-marker{display:none}
 #linkList .linkRow:only-child .x{display:none}
 #linkList .linkRow:only-child{grid-template-columns:1fr auto}
 
-.subchips{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;order:9}
+.subchips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px}.subchips[hidden]{display:none}
 .chip.sub{min-height:34px;padding:5px 12px;font-size:14px;background:var(--bg)}
 .chip.sub[aria-pressed=true]{background:var(--selbg);color:var(--ink);border-color:var(--selbd)}
 .chip.edit{order:8}
@@ -342,6 +342,7 @@ form.f{padding:20px;display:grid;gap:14px}
 .toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;min-height:36px;padding:0 12px;font-weight:700}
 @media(max-width:600px){.tabs{padding:0 4px}.tab{padding:0 8px;font-size:15px}.tab.plus{flex-basis:40px}.tab b{margin-left:-2px}.acts .btn{padding:0 10px;font-size:14px}.row{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr;gap:10px}.name{font-size:16px}.acts{grid-template-columns:1fr 1fr;padding:8px 10px 12px}.body{padding:10px 10px 4px}}
 @media(max-width:360px){.grid{grid-template-columns:1fr}}
+@media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 calc(-1*max(4vw,16px));padding-left:max(4vw,16px);padding-right:max(4vw,16px);scroll-padding-inline:max(4vw,16px)}.chips::-webkit-scrollbar{display:none}}
 
 </style>
 </head>
@@ -379,6 +380,7 @@ form.f{padding:20px;display:grid;gap:14px}
     </div>
   </div>
   <div class="chips" id="chips"></div>
+  <div class="subchips" id="subchips" hidden></div>
   <div class="progress" id="progress" hidden></div>
   <p class="note" id="status">Loading your list…</p>
   <div class="grid" id="grid"></div>
@@ -580,8 +582,9 @@ function render(){
   $('progress').hidden=!isList(view)||!mv.length;
   if(isList(view)&&mv.length){const d=mv.length-mvLeft.length;$('progress').innerHTML=`<div class="row2"><strong>${d} of ${mv.length} ${LISTS[view].done}</strong><label><input type="checkbox" id="hideDone" ${hideDone?'checked':''}> Hide bought</label></div><div class="bar"><i style="width:${Math.round(d/mv.length*100)}%"></i></div>`}
   $('chips').innerHTML=['',...cats].map(c=>`<button class="chip${c&&view!=='buy'?' dc':''}" data-cat="${esc(c)}" aria-pressed="${c===cat}">${c?esc(c):'All'} </button>`).join('')
-    +(subs.length?`<div class="subchips">${['',...subs].map(x=>`<button class="chip sub" data-sub="${esc(x)}" aria-pressed="${x===sub}">${x?esc(x):'All '+esc(cat)}</button>`).join('')}</div>`:'')
-    ;
+;
+  $('subchips').hidden=!subs.length;
+  $('subchips').innerHTML=subs.length?['',...subs].map(x=>`<button class="chip sub" data-sub="${esc(x)}" aria-pressed="${x===sub}">${x?esc(x):'All '+esc(cat)}</button>`).join(''):'';
   let list=pool.filter(i=>!(isList(view)&&hideDone&&i.done)).filter(i=>!cat||i.cat===cat).filter(i=>!sub||i.sub===sub).filter(i=>!q||[i.name,i.cat,i.sub,i.notes,...(i.links||[]).map(l=>l.u)].join(' ').toLowerCase().includes(q));
   const s='name',big=1e9;
   const by={name:(a,b)=>a.name.localeCompare(b.name),
@@ -674,6 +677,7 @@ $('grid').addEventListener('click',e=>{
   if(a==='low')put(it.id,{...clean(it),low:!it.low},it.low?`Removed “${it.name}” from Cart`:`Added “${it.name}” to Cart`);
 });
 $('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;if(c.id==='editCats'){openCats();return}if('sub' in c.dataset){sub=c.dataset.sub}else{cat=c.dataset.cat;sub=''}render()});
+$('subchips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c&&'sub' in c.dataset){sub=c.dataset.sub;render()}});
 
 /* ---------- category manager ---------- */
 let draft=[];
