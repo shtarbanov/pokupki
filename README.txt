@@ -15,6 +15,8 @@ Saving and sync
   ("Saving on this device only"). Nothing syncs between phone and computer
   until it's connected to Firebase.
   To move data: menu (...) > Export on one device, then Import on the other.
+  To start afresh: menu (...) > Clear saved data. It deletes what the app keeps
+  in this browser (products too, when saving on this device only).
 
 Internet needed for
   Drag-to-reorder (SortableJS loads from cdnjs.cloudflare.com).

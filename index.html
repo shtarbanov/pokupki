@@ -122,6 +122,7 @@ dialog{scrollbar-width:none;max-height:calc(100dvh - 32px)!important}dialog::-we
 .omWrap>button.themeBtn{height:36px;width:36px;min-width:36px;padding:0;border-radius:10px;justify-content:center}
 .omWrap>button.themeBtn svg{width:18px;height:18px}
 #optMenu{left:auto;right:0;min-width:220px;gap:4px;padding:10px}
+#optMenu .mi.danger{color:var(--red);border-top:1px solid var(--line);border-radius:0 0 10px 10px;margin-top:6px}
 .mh{font-size:12px;font-weight:700;color:var(--mute);padding:4px 4px 0}
 .segrow{display:flex;gap:4px;background:var(--bg);border-radius:10px;padding:3px}
 .sg{flex:1;height:34px;border:0;border-radius:8px;background:transparent;color:var(--mute);font-weight:600;font-size:14px}
@@ -376,6 +377,7 @@ form.f{padding:20px;display:grid;gap:14px}
         <div class="segrow"><button class="sg" data-lay="grid">Grid</button><button class="sg" data-lay="list">List</button></div>
         <div class="mh">Theme</div>
         <div class="segrow"><button class="sg" data-th="auto">Auto</button><button class="sg" data-th="light">Light</button><button class="sg" data-th="dark">Dark</button></div>
+        <button class="mi danger" id="clrBtn" type="button">Clear saved data…</button>
       </div>
     </div>
   </div>
@@ -462,6 +464,14 @@ form.f{padding:20px;display:grid;gap:14px}
     <div id="listRows"></div>
     <div class="linkRow"><input id="newList" placeholder="New list, e.g. Baby, Wedding, Office" aria-label="New list" autocomplete="off"><button type="button" class="btn" id="addList">Add</button></div>
     <div class="fbar"><div class="right"><button type="button" class="btn" id="lCancel">Cancel</button><button type="submit" class="btn pri" id="lSave">Save</button></div></div>
+  </form>
+</dialog>
+<dialog id="cdlg">
+  <form class="f" id="cform" method="dialog">
+    <div class="dhead"><h2>Clear saved data</h2><button type="button" class="dx" id="cX" aria-label="Cancel" title="Cancel"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p id="cSum" style="margin:0"></p>
+    <p class="note" id="cNote" style="margin:0"></p>
+    <div class="fbar"><div class="right"><button type="submit" class="btn danger" id="cGo">Clear and start afresh</button></div></div>
   </form>
 </dialog>
 <div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
@@ -1020,6 +1030,18 @@ $('iform').addEventListener('submit',async e=>{
 /* ---------- options menu (view + theme) ---------- */
 function syncOpt(){for(const b of document.querySelectorAll('#optMenu [data-lay]'))b.setAttribute('aria-pressed',b.dataset.lay===layout);for(const b of document.querySelectorAll('#optMenu [data-th]'))b.setAttribute('aria-pressed',b.dataset.th===theme)}
 window.syncOpt=syncOpt;
+/* ---------- clear saved data: deletes everything this app keeps in this browser
+   (every localStorage key starting with "restock-"), after asking, then reloads.
+   A list saved in the shared database and exported files are not touched. ---------- */
+$('clrBtn').onclick=e=>{e.stopPropagation();closeOpt();
+  const local=!store||store.local;
+  $('cSum').textContent=local?'Delete your products, lists, categories and settings kept in this browser?':'Delete the settings kept in this browser (view, layout and theme)?';
+  $('cNote').textContent=local?'This cannot be undone. To keep your products, Export them first. Files you exported are not affected.':'Your products and lists are saved in the shared database and are kept.';
+  $('cdlg').showModal()};
+$('cX').onclick=()=>$('cdlg').close();
+$('cform').onsubmit=e=>{e.preventDefault();
+  try{for(const k of Object.keys(localStorage))if(k.startsWith('restock-'))localStorage.removeItem(k)}catch{}
+  location.reload()};
 const closeOpt=()=>{$('optMenu').hidden=true;$('optBtn').setAttribute('aria-expanded','false')};
 $('optBtn').onclick=e=>{e.stopPropagation();const o=$('optMenu').hidden;$('optMenu').hidden=!o;$('optBtn').setAttribute('aria-expanded',o);syncOpt()};
 $('optMenu').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('.sg');if(!b)return;
