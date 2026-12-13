@@ -1,0 +1,18 @@
+/* All windows: what the app's own windows (dialogs: Add or Edit product, Edit list) share:
+   their frame, heading with its close button, form fields, pill rows and button bar. */
+dialog{scrollbar-width:none;max-height:calc(100dvh - 32px)!important}
+dialog::-webkit-scrollbar{display:none}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px -6px 0 0}
+.dx{width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--icon);display:grid;place-items:center;flex:none}
+.dx:hover{background:var(--bg);color:var(--ink)}
+.kindPills{display:flex;flex-wrap:wrap;gap:6px}
+.kindPills .chip{min-height:36px;padding:6px 14px;font-size:15px}
+.f select,.f input{width:100%}
+dialog{margin:max(16px,4vh) auto auto;overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:92vh;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,14,30,.55)}
+form.f{padding:20px;display:grid;gap:14px}
+.f h2{margin:0;font-size:24px}
+.f label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px;min-height:44px;font-weight:400}
+.fbar{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;padding-top:4px}
+.fbar .right{display:flex;gap:8px;margin-left:auto}

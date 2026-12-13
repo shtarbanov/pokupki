@@ -1,0 +1,20 @@
+{
+  "name": "pokupki",
+  "private": true,
+  "description": "Development tools only (tests, lint, formatting). The app itself needs none of this: it is plain HTML and JavaScript.",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 --test-timeout=5000 --test-reporter=spec \"tests/**/*.test.js\"",
+    "check": "node developerScripts/check.mjs",
+    "lint": "node developerScripts/lint.mjs",
+    "format:check": "prettier --check \"js/**/*.js\" \"tests/**/*.js\" \"developerScripts/*.mjs\"",
+    "format": "prettier --write \"js/**/*.js\" \"tests/**/*.js\" \"developerScripts/*.mjs\""
+  },
+  "devDependencies": {
+    "eslint": "^9.39.0",
+    "espree": "^10.4.0",
+    "globals": "^17.0.0",
+    "playwright": "1.63.0",
+    "prettier": "^3.3.0",
+    "typescript": "^7.0.2"
+  }
+}

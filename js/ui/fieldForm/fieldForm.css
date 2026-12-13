@@ -1,0 +1,347 @@
+/* Field form (fieldForm.js): sections, under a heading and a line where the host asks; rows with
+   their title beside or above their control (or beside it, aligned with other rows'), rowGap apart, or after another row's control, or in columns side by side; icon
+   choice buttons apart and text ones joined in a bar, radio buttons, a number box with its unit, a slider, an on/off switch and a
+   full-width button. Its colors, fonts and row gap are the host's, set by the script. */
+.fieldForm {
+  color: var(--fieldForm-text);
+  font: var(--fieldForm-font);
+}
+.fieldFormSection + .fieldFormSection {
+  margin-top: var(--fieldForm-sectionGap);
+}
+.fieldFormSection.withLine {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--fieldForm-line);
+}
+.fieldFormHeading {
+  margin: 0 0 var(--fieldForm-rowGap);
+  font: var(--fieldForm-headingFont);
+  color: var(--fieldForm-mutedText);
+}
+.fieldFormRow + .fieldFormRow {
+  margin-top: var(--fieldForm-rowGap);
+}
+.fieldFormRow.beside {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* a row whose control starts where the other aligned rows' controls do */
+.fieldFormRow.aligned {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fieldFormRow.aligned > .fieldFormTitle {
+  flex: none;
+  width: var(--fieldForm-alignedTitleWidth);
+}
+/* a row placed after another's control, on its line */
+.fieldFormLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.fieldFormRow.after {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 0;
+}
+.fieldFormRow.below > .fieldFormTitle,
+.fieldFormRow.column > .fieldFormTitle {
+  margin-bottom: 4px;
+}
+/* columns side by side, each starting at a row placed 'column' */
+.fieldFormColumns {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+.fieldFormTitle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--fieldForm-titleFont);
+  color: var(--fieldForm-title);
+}
+.fieldFormNote:empty {
+  display: none;
+}
+.fieldFormNote {
+  color: var(--fieldForm-mutedText);
+}
+
+.fieldForm button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.fieldForm button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.fieldForm :focus-visible {
+  outline: 2px solid var(--fieldForm-accent);
+  outline-offset: 1px;
+}
+
+/* the help button after a title (or before it) */
+.fieldForm .fieldFormHelp {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--fieldForm-mutedText);
+  display: grid;
+  place-items: center;
+}
+.fieldForm .fieldFormHelp:hover {
+  color: var(--fieldForm-accent);
+}
+.fieldFormHelp svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* choice buttons: icon ones apart, at their size, the chosen one outlined; text ones joined in a
+   bar sharing its width, the chosen one filled */
+.fieldFormChoices {
+  display: flex;
+}
+.fieldFormChoices.apart {
+  gap: 6px;
+}
+.fieldFormChoice {
+  border: 1px solid var(--fieldForm-line);
+  background: var(--fieldForm-surface);
+}
+.fieldFormChoice:hover:not(:disabled) {
+  border-color: var(--fieldForm-accent);
+}
+.apart .fieldFormChoice {
+  width: 44px;
+  height: 38px;
+  padding: 0;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+}
+/* with titles under the icons, as in a right-click menu's row: the buttons sharing the row's width
+   (each as wide as its title needs, at least), with no border; the chosen one in accent on a faint
+   wash of it (no outline, which crowds the row) */
+.fieldFormChoices.apart.titled {
+  gap: 2px;
+}
+.apart.titled .fieldFormChoice {
+  flex: 1 1 0;
+  min-width: max-content;
+  width: auto;
+  height: auto;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border-color: transparent;
+  background: none;
+}
+.apart.titled .fieldFormChoice:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--fieldForm-selected);
+}
+.apart.titled .fieldFormChoice[aria-pressed='true'] {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--fieldForm-accent) 14%, transparent);
+  box-shadow: none;
+}
+.fieldFormChoiceTitle {
+  font: var(--fieldForm-font);
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.apart .fieldFormChoice:hover:not(:disabled),
+.apart .fieldFormChoice[aria-pressed='true'] {
+  color: var(--fieldForm-accent);
+}
+.apart .fieldFormChoice[aria-pressed='true'] {
+  border-color: var(--fieldForm-accent);
+  background: var(--fieldForm-selected);
+  box-shadow: inset 0 0 0 1px var(--fieldForm-accent);
+}
+.fieldFormChoice svg {
+  width: var(--fieldForm-iconSize);
+  height: var(--fieldForm-iconSize);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fieldForm .joined .fieldFormChoice {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 30px;
+  padding: 5px 8px;
+  border-radius: 0;
+  font: var(--fieldForm-choiceFont);
+  line-height: 1.25;
+}
+.joined .fieldFormChoice + .fieldFormChoice {
+  margin-left: -1px;
+}
+.joined .fieldFormChoice:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.joined .fieldFormChoice:last-child {
+  border-radius: 0 6px 6px 0;
+}
+.fieldForm .joined .fieldFormChoice[aria-pressed='true'] {
+  position: relative;
+  border-color: var(--fieldForm-accent);
+  background: var(--fieldForm-accent);
+  color: var(--fieldForm-onAccent);
+}
+
+.fieldFormRadios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.fieldFormRadio {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.fieldFormRadio.unavailable {
+  color: var(--fieldForm-mutedText);
+  cursor: default;
+}
+.fieldFormRadio input,
+.fieldFormToggle {
+  accent-color: var(--fieldForm-accent);
+  margin: 0;
+}
+
+.fieldFormNumber {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 1px solid var(--fieldForm-line);
+  border-radius: 5px;
+  background: var(--fieldForm-surface);
+}
+.fieldFormNumber:focus-within {
+  border-color: var(--fieldForm-accent);
+}
+.fieldFormNumber input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.fieldFormUnit {
+  color: var(--fieldForm-mutedText);
+}
+
+/* the slider over a few steps, the step's title beside it */
+.fieldFormSlider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fieldFormSlider input {
+  width: 120px;
+  margin: 0;
+  accent-color: var(--fieldForm-accent);
+  cursor: pointer;
+}
+.fieldFormSlider output {
+  min-width: 24px;
+  color: var(--fieldForm-mutedText);
+}
+
+/* the on/off switch: a track with a knob, on in the accent color */
+.fieldFormToggle {
+  appearance: none;
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--fieldForm-line);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.fieldFormToggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--fieldForm-surface);
+  transition: transform 0.15s;
+}
+.fieldFormToggle:checked {
+  background: var(--fieldForm-accent);
+}
+.fieldFormToggle:checked::after {
+  transform: translateX(16px);
+}
+
+.fieldForm .fieldFormButton {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--fieldForm-line);
+  border-radius: 6px;
+  background: var(--fieldForm-surface);
+  font: var(--fieldForm-buttonFont);
+}
+.fieldFormButton:hover {
+  border-color: var(--fieldForm-accent);
+}
+.fieldForm .fieldFormButton.danger {
+  color: var(--fieldForm-danger);
+}
+/* an entry opening a menu of its own, as in a right-click menu: its text inside its fill */
+.fieldForm .fieldFormButton.menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  font: var(--fieldForm-font);
+  color: var(--fieldForm-text);
+  text-align: left;
+}
+.fieldForm .fieldFormButton.menu:hover,
+.fieldForm .fieldFormButton.menu:focus-visible,
+.fieldForm .fieldFormButton.menu[aria-expanded='true'] {
+  background: var(--fieldForm-selected);
+  outline: none;
+}
+.fieldFormButtonArrow {
+  color: var(--fieldForm-mutedText);
+  font-size: 16px;
+  line-height: 1;
+}

@@ -1,0 +1,18 @@
+/* Theme: the app's colors, each a variable written once as light-dark(light, dark) and named
+   for what it colors, and the light or dark theme chosen in Settings (data-ut on <html>).
+   The look, as it was designed:
+     VOICE: practical, friendly, quick to use one-handed in a shop
+     IDEA: a supermarket shelf: every product gets a shelf-edge price tag
+     PICTURE: the grid of your own products, photo-first, yellow Cart tags
+     COLOUR and TYPE: warm off-white, charcoal ink for actions, shelf-tag yellow only for the Cart;
+       Archivo
+     LAYOUT: small title, list menu, search and category chips, product grid, Add product button
+       bottom right */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f6f4,#121418);--card:light-dark(#fff,#1b1e24);--ink:light-dark(#141824,#eef1f8);
+ --mute:light-dark(#5b6275,#a3abc0);--line:light-dark(#dfe3ee,#2a3148);
+ --blue:light-dark(#3b5bdb,#91a7ff);--link:light-dark(#2c5bd6,#8aa6ff);--icon:light-dark(#6b7280,#c9ced9);--selbg:light-dark(#e4e8f2,#353c4c);--selbd:light-dark(#b9c1d6,#59627a);--blueink:#fff;--tag:#ffd21f;--tagink:#1a1600;--red:light-dark(#c62828,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+html[data-ut=light],html[data-ut=light] body,html[data-ut=light] dialog{color-scheme:light!important}
+html[data-ut=dark],html[data-ut=dark] body,html[data-ut=dark] dialog{color-scheme:dark!important}

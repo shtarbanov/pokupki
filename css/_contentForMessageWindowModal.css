@@ -1,0 +1,3 @@
+/* What the message window shows (js/ui/_contentForMessageWindowModal.js): its paragraphs. */
+.messageParagraph{margin:0 0 8px;font-size:15px;line-height:1.5;color:var(--ink)}
+.messageParagraph.note{font-size:14px;color:var(--mute)}

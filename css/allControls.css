@@ -1,0 +1,28 @@
+/* All controls: the page itself and the controls every part uses (buttons, chips, notes, the
+   close ×, the Paste button, check boxes). */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid color-mix(in srgb,var(--blue) 70%,transparent);outline-offset:2px}
+input:focus,textarea:focus,select:focus,input:focus-visible,textarea:focus-visible{outline:none;border-color:var(--blue)!important;box-shadow:none}
+.x:disabled{opacity:.35;cursor:not-allowed}
+main{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 120px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:40px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--selbg);color:var(--ink);border-color:var(--selbd)}
+[hidden]{display:none!important}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+input[type=search]::-webkit-search-cancel-button{display:none}
+main{padding-top:16px}
+.vh{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.textbtn{background:none;border:0;color:var(--link);font-weight:600;padding:0;min-height:36px;text-align:start;justify-self:start}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.note.warn{color:var(--red)}
+.btn{white-space:nowrap;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:15px;padding:0 12px}
+.btn.pri{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.pst{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.pst svg{color:var(--icon)}
+.x{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:18px}
+.btn.danger{color:var(--red)}
+.chk{display:flex!important;grid-template-columns:none;align-items:center;gap:10px;font-weight:600}
+.chk input{width:22px;height:22px;min-height:0}

@@ -1,0 +1,13 @@
+/* Floating buttons: the yellow Cart button bottom left, the Add product button bottom right, and
+   the Cart's heading while the Cart is shown. */
+.fab,.buyfab{z-index:7}
+#cartButtonIcon,#cartHeadingIcon{display:inline-flex}
+.buyhead strong{display:flex;align-items:center;gap:8px}
+.buyfab{position:fixed;left:max(4vw,16px);bottom:22px;height:54px;padding:0 20px;border-radius:99px;border:0;background:var(--tag);color:var(--tagink);font-weight:800;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px;z-index:4}
+.buyfab b{min-width:24px;height:24px;padding:0 7px;border-radius:99px;background:var(--tagink);color:var(--tag);font-size:13px;display:inline-grid;place-items:center}
+.buyfab[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.buyhead{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;background:var(--tag);color:var(--tagink);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.buyhead strong{font-size:18px;flex:1;justify-content:flex-start}
+.buyhead .bx{border-color:var(--tagink);color:var(--tagink);min-width:36px;min-height:36px}
+.buyhead .textbtn{color:var(--tagink);text-decoration:underline}
+.fab{position:fixed;right:max(4vw,16px);bottom:22px;height:54px;padding:0 22px;border-radius:99px;border:0;background:var(--blue);color:var(--bg);font-weight:700;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
